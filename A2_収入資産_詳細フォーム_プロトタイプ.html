@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A2 — §3 収入・職業 ＋ §5 資産 詳細フォーム プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --border1:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --text1:#1a1a18;--text2:#5c5c58;
+  --info-bg:#e6f1fb;--info-txt:#185fa5;
+  --warn-bg:#faeeda;--warn-txt:#854f0b;
+  --succ-bg:#eaf3de;--succ-txt:#3b6d11;
+  --dang-bg:#fcebeb;--dang-txt:#a32d2d;
+  --blue:#378ADD;--green:#639922;--amber:#EF9F27;
+  --radius:8px;--radius-lg:12px
+}
+input,select,textarea{border:0.5px solid var(--border2);border-radius:var(--radius);padding:5px 8px;background:var(--bg);color:var(--text1);font-family:inherit;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.w{font-size:13px;color:var(--text1);max-width:900px;margin:0 auto}
+.mh{display:flex;align-items:center;gap:10px;padding:8px 16px;border:0.5px solid var(--border2);border-radius:var(--radius-lg) var(--radius-lg) 0 0;background:var(--bg)}
+.tabs{display:flex;border-bottom:0.5px solid var(--border1);background:var(--bg2)}
+.tab{padding:9px 22px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2)}
+.tab:hover{background:var(--bg3)}
+.tab.on{border-bottom-color:var(--blue);color:var(--text1);font-weight:500;background:var(--bg)}
+.pn{display:none;padding:20px 24px;border:0.5px solid var(--border1);border-top:none;border-radius:0 0 var(--radius-lg) var(--radius-lg);background:var(--bg)}
+.pn.on{display:block}
+.stitle{font-size:15px;font-weight:500;margin-bottom:4px}
+.sdesc{font-size:12px;color:var(--text2);margin-bottom:18px}
+.sub{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:10px;padding-bottom:5px;border-bottom:0.5px solid var(--border1)}
+.fl{margin-bottom:12px}
+.lb{font-size:11px;color:var(--text2);margin-bottom:3px}
+.req{color:var(--dang-txt)}
+.sp2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sp3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sp4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.cf{display:inline-flex;gap:1px;background:var(--bg2);border-radius:4px;padding:2px;flex-shrink:0}
+.cfb{font-size:10px;padding:2px 7px;border-radius:3px;border:none;cursor:pointer;background:none;color:var(--text2);white-space:nowrap}
+.cfb:hover{background:var(--bg3)}
+.cfb.ok{background:var(--bg);color:var(--succ-txt);font-weight:500}
+.cfb.est{background:var(--bg);color:var(--warn-txt);font-weight:500}
+.cfb.chk{background:var(--bg);color:var(--dang-txt);font-weight:500}
+.ap{font-size:10px;padding:2px 6px;border-radius:3px;border:0.5px solid var(--border2);cursor:pointer;background:none;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.ap.on{background:var(--warn-bg);color:var(--warn-txt);border-color:var(--warn-txt);font-weight:500}
+.vr{display:flex;align-items:center;gap:4px}
+.ri{display:flex;align-items:flex-start;gap:8px;padding:10px;border:0.5px solid var(--border1);border-radius:var(--radius);margin-bottom:8px;background:var(--bg)}
+.ri-body{flex:1;min-width:0}
+.rm{padding:3px 6px;border:0.5px solid var(--dang-txt);border-radius:3px;cursor:pointer;background:none;color:var(--dang-txt);font-size:11px;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.ar{display:flex;align-items:center;gap:6px;padding:7px 12px;border:0.5px dashed var(--border2);border-radius:var(--radius);font-size:12px;color:var(--text2);cursor:pointer;background:none;width:100%;margin-top:4px}
+.ar:hover{background:var(--bg2)}
+.sep{border-top:0.5px solid var(--border1);margin:18px 0}
+.atg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+.at{display:flex;align-items:center;gap:5px;padding:6px 10px;border:0.5px solid var(--border1);border-radius:var(--radius);cursor:pointer;font-size:12px;background:var(--bg)}
+.at:hover{background:var(--bg2)}
+.at.on{border-color:var(--blue);background:var(--info-bg);color:var(--info-txt)}
+.ad{border:0.5px solid var(--blue);border-radius:var(--radius);padding:12px;margin-bottom:12px;background:var(--info-bg)}
+.adt{font-size:12px;font-weight:500;color:var(--info-txt);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.bk-hd,.bk-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 60px minmax(0,90px) auto 62px 28px;gap:6px;align-items:center}
+.bk-hd{margin-bottom:4px}
+.bk-row{padding:6px 0;border-top:0.5px solid rgba(55,138,221,0.25)}
+.bg{padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500}
+.bdi{background:var(--info-bg);color:var(--info-txt)}
+.hint{font-size:11px;color:var(--text2);margin-top:3px}
+p.note{font-size:11px;color:var(--text2);padding:6px 8px;border-radius:var(--radius);background:var(--bg2);margin-bottom:10px}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A2 — §3 収入・職業 ＋ §5 資産 詳細フォームプロトタイプ（確度フラグ・繰り返し明細の動線検証）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <code style="font-size:10px">BK-2026-0042</code>
+  <span>山田 太郎</span>
+  <span style="margin-left:auto;display:flex;gap:14px">
+    <a id="nav-prev" href="A8_経緯_詳細フォーム_プロトタイプ.html" style="color:#5c5c58;text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-chevron-left" style="font-size:12px"></i> §2 経緯</a>
+    <a id="nav-next" href="A9_家計収支_詳細フォーム_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px">§4 家計収支 <i class="ti ti-chevron-right" style="font-size:12px"></i></a>
+  </span>
+</div>
+
+<div class="mh">
+  <code style="font-size:11px;color:var(--text2)">BK-2026-0042</code>
+  <span style="font-size:14px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--text2)">第1回面談</span>
+  <span class="bg bdi" style="font-size:11px"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--text2)"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+</div>
+<div class="tabs">
+  <div class="tab on" data-t="t3">§3 収入・職業</div>
+  <div class="tab" data-t="t5">§5 資産</div>
+</div>
+
+<!-- §3 -->
+<div class="pn on" data-t="t3">
+  <p class="stitle">§3 収入・職業</p>
+  <p class="sdesc">金額は「約〜」「〜円程度」「不明」など概算可。「約」ボタンで概算フラグを付与、確度で管理します。空欄不可の項目は「不明」と入力してください。</p>
+  <div class="sub">現在の就労状況</div>
+  <div class="sp2" style="margin-bottom:10px">
+    <div class="fl"><div class="lb">就労形態 <span class="req">*</span></div><select style="width:100%"><option>正社員</option><option>契約・派遣社員</option><option>パート・アルバイト</option><option>自営業</option><option>無職</option><option>年金受給</option><option>生活保護受給</option></select></div>
+    <div class="fl"><div class="lb">勤務先名</div><input type="text" value="株式会社サンプル" style="width:100%"></div>
+  </div>
+  <div class="fl" style="margin-bottom:10px">
+    <div class="lb">勤務先住所 <span class="req">*</span></div>
+    <input type="text" placeholder="〒000-0000　都道府県市区町村〜（不明の場合は「不明」）" style="width:100%" value="〒220-0011　神奈川県横浜市西区高島2-14-XX">
+    <div class="hint">申立書記載欄あり。不明・確認中の場合は「不明」「確認中」と入力</div>
+  </div>
+  <div class="sp2" style="margin-bottom:16px">
+    <div class="fl"><div class="lb">勤務先電話番号</div><input type="text" placeholder="000-0000-0000（不明可）" value="045-XXX-XXXX" style="width:100%"></div>
+    <div class="fl"><div class="lb">部署・役職（任意）</div><input type="text" placeholder="営業部 / 課長 など" style="width:100%"></div>
+  </div>
+  <div class="sub">収入源（月額）</div>
+  <p class="note"><i class="ti ti-info-circle"></i> 「約」= 概算フラグ。確度は <span style="color:var(--succ-txt);font-weight:500">確定</span> / <span style="color:var(--warn-txt);font-weight:500">概算</span> / <span style="color:var(--dang-txt);font-weight:500">要確認</span> の3段階。空欄にできない項目は必ず何か入力（「不明」可）。</p>
+  <div class="ri">
+    <div class="ri-body">
+      <div class="sp3" style="margin-bottom:8px">
+        <div><div class="lb">収入種別 <span class="req">*</span></div><select style="width:100%;font-size:12px"><option>給与</option><option>事業収入</option><option>年金</option><option>生活保護</option><option>雇用保険</option><option>養育費</option><option>児童手当</option><option>児童扶養手当</option><option>その他公的給付</option><option>援助（家族等）</option><option>その他</option></select></div>
+        <div><div class="lb">帰属 <span class="req">*</span></div><select style="width:100%;font-size:12px"><option>本人</option><option>配偶者</option><option>子</option><option>親</option></select></div>
+        <div><div class="lb">月額 <span class="req">*</span></div><div class="vr"><input type="text" value="18万円" style="flex:1;font-size:12px"><button class="ap on">約</button></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="lb" style="margin:0">確度:</span>
+        <div class="cf"><button class="cfb est">概算</button><button class="cfb">確定</button><button class="cfb">要確認</button></div>
+        <span style="font-size:11px;color:var(--text2)">— 手取り額の詳細は面談後に確認予定</span>
+      </div>
+    </div>
+    <button class="rm"><i class="ti ti-trash"></i></button>
+  </div>
+  <div class="ri">
+    <div class="ri-body">
+      <div class="sp3" style="margin-bottom:8px">
+        <div><div class="lb">収入種別</div><select style="width:100%;font-size:12px"><option>給与</option><option selected>児童手当</option></select></div>
+        <div><div class="lb">帰属</div><select style="width:100%;font-size:12px"><option>本人</option></select></div>
+        <div><div class="lb">月額</div><div class="vr"><input type="text" value="15,000円" style="flex:1;font-size:12px"><button class="ap">約</button></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="lb" style="margin:0">確度:</span>
+        <div class="cf"><button class="cfb">概算</button><button class="cfb ok">確定</button><button class="cfb">要確認</button></div>
+      </div>
+    </div>
+    <button class="rm"><i class="ti ti-trash"></i></button>
+  </div>
+  <button class="ar"><i class="ti ti-plus"></i> 収入源を追加（公的給付・援助・その他）</button>
+  <div class="sep"></div>
+  <div class="sub">賞与・臨時収入</div>
+  <div class="sp2" style="margin-bottom:16px">
+    <div><div class="lb">賞与（年額 or 月数）</div><div class="vr"><input type="text" placeholder="なし / 約2ヶ月分 / 不明" style="flex:1;font-size:12px"><button class="ap">約</button><div class="cf"><button class="cfb est">概算</button><button class="cfb">確定</button><button class="cfb">要確認</button></div></div></div>
+    <div><div class="lb">支給時期</div><input type="text" placeholder="6月・12月頃" style="width:100%;font-size:12px"></div>
+  </div>
+  <div class="sep"></div>
+  <div class="sub">過去の職歴（過去10年・申立書記載対象）</div>
+  <div class="ri">
+    <div class="ri-body">
+      <div class="sp4">
+        <div><div class="lb">勤務先名</div><input type="text" value="有限会社〇〇商事" style="width:100%;font-size:12px"></div>
+        <div><div class="lb">在職期間</div><input type="text" value="2015〜2021年" style="width:100%;font-size:12px"></div>
+        <div><div class="lb">手取り月収</div><div class="vr"><input type="text" value="約22万" style="flex:1;font-size:12px"><button class="ap on">約</button></div></div>
+        <div><div class="lb">退職金</div><input type="text" value="なし" style="width:100%;font-size:12px"><div class="hint">なし・不明可</div></div>
+      </div>
+    </div>
+    <button class="rm" style="margin-top:20px"><i class="ti ti-trash"></i></button>
+  </div>
+  <button class="ar"><i class="ti ti-plus"></i> 職歴を追加（10年以内の勤務先）</button>
+</div>
+
+<!-- §5 -->
+<div class="pn" data-t="t5">
+  <p class="stitle">§5 資産（財産目録）</p>
+  <p class="sdesc">保有する科目にチェック → 明細を入力。評価額は概算可。残高0・マイナス・休眠口座も漏れなく記録してください。</p>
+  <div class="sub">科目選択（チェックした科目の明細が展開）</div>
+  <div class="atg">
+    <div class="at on"><i class="ti ti-building-bank"></i> 現金・預貯金</div>
+    <div class="at on"><i class="ti ti-building"></i> 不動産</div>
+    <div class="at"><i class="ti ti-car"></i> 自動車・バイク</div>
+    <div class="at"><i class="ti ti-shield"></i> 保険（返戻金）</div>
+    <div class="at"><i class="ti ti-trending-up"></i> 有価証券</div>
+    <div class="at"><i class="ti ti-briefcase"></i> 退職金見込</div>
+    <div class="at"><i class="ti ti-file-invoice"></i> 過払金・貸付金</div>
+    <div class="at"><i class="ti ti-cash"></i> 現金（手元）</div>
+    <div class="at"><i class="ti ti-dots"></i> その他動産</div>
+  </div>
+  <div class="ad">
+    <div class="adt"><i class="ti ti-building-bank"></i> 現金・預貯金 — 口座明細 <span style="font-size:11px;font-weight:400;color:var(--text2)">残高0・マイナス・休眠口座も含めて記録</span></div>
+    <div class="bk-hd"><div class="lb">金融機関・支店</div><div class="lb">種別</div><div class="lb">口座番号（末4桁）</div><div class="lb">残高（概算可）</div><div class="lb">確度</div><div class="lb">通帳提出</div><div></div></div>
+    <div class="bk-row">
+      <div><input type="text" value="ゆうちょ銀行 振替" style="width:100%;font-size:12px"></div>
+      <div><select style="width:100%;font-size:12px"><option>通常</option><option selected>振替</option><option>定期</option></select></div>
+      <div><input type="text" value="****1234" style="width:100%;font-size:12px"></div>
+      <div><div class="vr"><input type="text" value="約3万円" style="flex:1;font-size:12px"><button class="ap on">約</button></div></div>
+      <div><div class="cf"><button class="cfb est">概算</button><button class="cfb">確定</button><button class="cfb">要確認</button></div></div>
+      <div><select style="width:100%;font-size:11px"><option>未提出</option><option>提出済</option><option>廃棄</option></select></div>
+      <div><button class="rm"><i class="ti ti-trash"></i></button></div>
+    </div>
+    <div class="bk-row">
+      <div><input type="text" value="横浜銀行（休眠）" style="width:100%;font-size:12px"></div>
+      <div><select style="width:100%;font-size:12px"><option selected>通常</option><option>定期</option></select></div>
+      <div><input type="text" value="****5678" style="width:100%;font-size:12px"></div>
+      <div><div class="vr"><input type="text" value="0円" style="flex:1;font-size:12px"><button class="ap">約</button></div></div>
+      <div><div class="cf"><button class="cfb">概算</button><button class="cfb ok">確定</button><button class="cfb">要確認</button></div></div>
+      <div><select style="width:100%;font-size:11px"><option>未提出</option><option>提出済</option><option>廃棄</option></select></div>
+      <div><button class="rm"><i class="ti ti-trash"></i></button></div>
+    </div>
+    <div class="bk-row">
+      <div><input type="text" value="三菱UFJ銀行" style="width:100%;font-size:12px"></div>
+      <div><select style="width:100%;font-size:12px"><option>通常</option><option selected>当座</option></select></div>
+      <div><input type="text" value="****9012" style="width:100%;font-size:12px"></div>
+      <div><div class="vr"><input type="text" value="−2万円" style="flex:1;font-size:12px;color:var(--dang-txt)"><button class="ap">約</button></div></div>
+      <div><div class="cf"><button class="cfb">概算</button><button class="cfb">確定</button><button class="cfb chk">要確認</button></div></div>
+      <div><select style="width:100%;font-size:11px"><option>未提出</option><option>提出済</option><option>廃棄</option></select></div>
+      <div><button class="rm"><i class="ti ti-trash"></i></button></div>
+    </div>
+    <button class="ar" style="border-color:rgba(55,138,221,0.35);margin-top:6px"><i class="ti ti-plus"></i> 口座を追加（休眠・残高0・マイナスも含める）</button>
+  </div>
+  <div class="ad">
+    <div class="adt"><i class="ti ti-building"></i> 不動産 — 明細</div>
+    <div class="sp3" style="margin-bottom:10px">
+      <div><div class="lb">種別</div><select style="width:100%;font-size:12px"><option>土地・建物</option><option>マンション（区分）</option><option>土地のみ</option></select></div>
+      <div><div class="lb">所在地</div><input type="text" placeholder="横浜市〜" style="width:100%;font-size:12px"></div>
+      <div><div class="lb">評価額（概算可）</div><div class="vr"><input type="text" placeholder="約1,500万円" style="flex:1;font-size:12px"><button class="ap on">約</button><div class="cf"><button class="cfb est">概算</button><button class="cfb">確定</button><button class="cfb">要確認</button></div></div><div class="hint">「不明」「調査中」も可</div></div>
+    </div>
+    <div style="display:flex;gap:14px;font-size:12px;margin-bottom:8px"><label><input type="checkbox" checked> 固定資産評価証明あり</label><label><input type="checkbox"> 登記事項証明あり</label><label><input type="checkbox"> 抵当権・根抵当権あり</label></div>
+    <button class="ar" style="border-color:rgba(55,138,221,0.35)"><i class="ti ti-plus"></i> 不動産の明細を追加</button>
+  </div>
+  <div style="padding:10px 12px;border:0.5px dashed var(--border1);border-radius:var(--radius);font-size:12px;color:var(--text2)">
+    <i class="ti ti-info-circle"></i> 自動車・保険・有価証券・退職金・過払金 は科目チェックで明細が展開します
+  </div>
+</div>
+</div>
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    var id=t.dataset.t;
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.pn').forEach(function(x){x.classList.remove('on')});
+    t.classList.add('on');
+    document.querySelector('.pn[data-t="'+id+'"]').classList.add('on');
+  });
+});
+document.querySelectorAll('.at').forEach(function(a){
+  a.addEventListener('click',function(){a.classList.toggle('on')});
+});
+document.querySelectorAll('.cfb').forEach(function(b){
+  b.addEventListener('click',function(){
+    var cf=b.closest('.cf');
+    cf.querySelectorAll('.cfb').forEach(function(x){x.classList.remove('ok','est','chk')});
+    var idx=Array.from(cf.querySelectorAll('.cfb')).indexOf(b);
+    if(idx===0)b.classList.add('est');
+    else if(idx===1)b.classList.add('ok');
+    else b.classList.add('chk');
+  });
+});
+document.querySelectorAll('.ap').forEach(function(b){
+  b.addEventListener('click',function(){b.classList.toggle('on')});
+});
+// §5 ハッシュルーティング & ナビ動的切替
+(function(){
+  function setNav5(){
+    var p=document.getElementById('nav-prev'),n=document.getElementById('nav-next');
+    if(p){p.href='A9_家計収支_詳細フォーム_プロトタイプ.html';p.innerHTML='<i class="ti ti-chevron-left" style="font-size:12px"></i> §4 家計収支';}
+    if(n){n.href='A3_負債債権者_詳細フォーム_プロトタイプ.html';n.innerHTML='§6 負債・債権者 <i class="ti ti-chevron-right" style="font-size:12px"></i>';}
+  }
+  function setNav3(){
+    var p=document.getElementById('nav-prev'),n=document.getElementById('nav-next');
+    if(p){p.href='A8_経緯_詳細フォーム_プロトタイプ.html';p.innerHTML='<i class="ti ti-chevron-left" style="font-size:12px"></i> §2 経緯';}
+    if(n){n.href='A9_家計収支_詳細フォーム_プロトタイプ.html';n.innerHTML='§4 家計収支 <i class="ti ti-chevron-right" style="font-size:12px"></i>';}
+  }
+  if(location.hash==='#s5'){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.pn').forEach(function(x){x.classList.remove('on')});
+    var t5=document.querySelector('.tab[data-t="t5"]'),p5=document.querySelector('.pn[data-t="t5"]');
+    if(t5)t5.classList.add('on');
+    if(p5)p5.classList.add('on');
+    setNav5();
+  }
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      if(t.dataset.t==='t5'){history.replaceState(null,'','#s5');setNav5();}
+      else{history.replaceState(null,'','#');setNav3();}
+    });
+  });
+})();
+</script>
+</body>
+</html>

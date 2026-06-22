@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A10 — §7 要注意行為（免責不許可事由）詳細フォーム プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --b1:rgba(0,0,0,0.12);--b2:rgba(0,0,0,0.22);
+  --t1:#1a1a18;--t2:#5c5c58;
+  --ibg:#e6f1fb;--itx:#185fa5;
+  --wbg:#faeeda;--wtx:#854f0b;
+  --sbg:#eaf3de;--stx:#3b6d11;
+  --dbg:#fcebeb;--dtx:#a32d2d;
+  --blue:#378ADD;--green:#639922;
+  --r:8px;--rl:12px
+}
+input,select,textarea{border:0.5px solid var(--b2);border-radius:var(--r);padding:5px 8px;background:var(--bg);color:var(--t1);font-family:inherit;font-size:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:40px}
+.w{max-width:980px;margin:0 auto}
+.mh{display:flex;align-items:center;gap:10px;padding:8px 16px;border:0.5px solid var(--b2);border-radius:var(--rl) var(--rl) 0 0;background:var(--bg)}
+.badge{font-size:9px;font-weight:500;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.ptb{display:flex;align-items:center;gap:8px;padding:8px 16px;border:0.5px solid var(--b1);border-top:none;background:var(--bg2);font-size:12px;color:var(--t2)}
+.ptb-title{font-size:13px;font-weight:500;color:var(--t1)}
+.bd{border:0.5px solid var(--b1);border-top:none;border-radius:0 0 var(--rl) var(--rl);background:var(--bg);padding:16px}
+.stitle{font-size:15px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.sdesc{font-size:11px;color:var(--t2);margin-bottom:14px}
+/* Gate1 注意バナー */
+.gate{display:flex;align-items:flex-start;gap:9px;border:0.5px solid rgba(162,45,45,0.3);background:var(--dbg);border-radius:var(--rl);padding:11px 14px;margin-bottom:16px}
+.gate i{color:var(--dtx);font-size:16px;margin-top:1px;flex-shrink:0}
+.gate-tx{font-size:11px;color:var(--dtx);line-height:1.6}
+/* リスクサマリ */
+.risksum{display:flex;align-items:center;gap:14px;border:0.5px solid var(--b1);border-radius:var(--rl);padding:12px 16px;margin-bottom:16px;background:var(--bg)}
+.risk-n{font-size:28px;font-weight:500;line-height:1}
+.risk-meta{flex:1}
+.risk-lb{font-size:12px;font-weight:500}
+.risk-sub{font-size:10px;color:var(--t2);margin-top:2px}
+.risk-pill{font-size:11px;font-weight:500;padding:4px 12px;border-radius:14px}
+.risk-pill.ok{background:var(--sbg);color:var(--stx)}
+.risk-pill.warn{background:var(--dbg);color:var(--dtx)}
+/* 行為カード */
+.actcard{border:0.5px solid var(--b1);border-radius:var(--rl);margin-bottom:10px;overflow:hidden}
+.actcard.hit{border-color:rgba(162,45,45,0.45)}
+.acthd{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--bg)}
+.actcard.hit .acthd{background:#fff9f9}
+.acticon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.actname{flex:1}
+.actname-t{font-size:13px;font-weight:500}
+.actname-d{font-size:10px;color:var(--t2);margin-top:1px}
+.law{font-size:9px;color:var(--t2);background:var(--bg3);padding:1px 6px;border-radius:3px;white-space:nowrap}
+/* 3択ラジオ */
+.tri{display:inline-flex;border:0.5px solid var(--b2);border-radius:7px;overflow:hidden;flex-shrink:0}
+.tri button{border:none;background:none;font-size:11px;padding:5px 12px;cursor:pointer;color:var(--t2);border-right:0.5px solid var(--b1)}
+.tri button:last-child{border-right:none}
+.tri button.on.v-none{background:var(--sbg);color:var(--stx);font-weight:500}
+.tri button.on.v-yes{background:var(--dbg);color:var(--dtx);font-weight:500}
+.tri button.on.v-unk{background:var(--wbg);color:var(--wtx);font-weight:500}
+/* 詳細展開 */
+.actdetail{display:none;padding:12px 14px;border-top:0.5px solid var(--b1);background:var(--bg2)}
+.actdetail.on{display:block}
+.g3{display:grid;grid-template-columns:130px 130px 1fr;gap:10px;margin-bottom:8px}
+.lb{font-size:10px;color:var(--t2);margin-bottom:3px}
+.approx{font-size:9px;padding:1px 6px;border-radius:3px;border:0.5px solid var(--b2);background:none;color:var(--t2);cursor:pointer}
+.approx.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.fieldcf{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.dnote{font-size:10px;color:var(--itx);background:var(--ibg);padding:6px 9px;border-radius:var(--r);margin-top:6px;line-height:1.5}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A10 — §7 要注意行為（免責不許可事由）詳細フォームプロトタイプ（3択チェック・該当時の詳細展開・リスクサマリ・Gate1資格者判断）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <code style="font-size:10px">BK-2026-0042</code>
+  <span>山田 太郎</span>
+  <span style="margin-left:auto;display:flex;gap:14px">
+    <a href="A3_負債債権者_詳細フォーム_プロトタイプ.html" style="color:#5c5c58;text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-chevron-left" style="font-size:12px"></i> §6 負債・債権者</a>
+    <a href="A6_書類回収管理_案件別_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px">§8 必要書類 <i class="ti ti-chevron-right" style="font-size:12px"></i></a>
+  </span>
+</div>
+
+<div class="mh">
+  <code style="font-size:11px;color:var(--t2)">BK-2026-0042</code>
+  <span style="font-size:14px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--t2)">第1回面談</span>
+  <span class="badge" style="background:var(--ibg);color:var(--itx);font-size:11px"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--t2)"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+</div>
+<div class="ptb">
+  <i class="ti ti-home" style="font-size:13px"></i><span>BK-2026-0042</span>
+  <i class="ti ti-chevron-right" style="font-size:11px"></i>
+  <span class="ptb-title"><i class="ti ti-alert-triangle" style="font-size:13px"></i> §7 要注意行為（免責不許可事由）</span>
+</div>
+
+<div class="bd">
+  <p class="stitle"><i class="ti ti-alert-triangle" style="color:var(--dtx)"></i> §7 要注意行為（免責不許可事由の確認）</p>
+  <p class="sdesc">破産法252条1項各号に該当しうる行為の有無を確認します。該当があっても直ちに免責不許可になるわけではなく、裁量免責の判断材料になります。事実を正確に記録することが目的です。</p>
+
+  <!-- Gate1 バナー -->
+  <div class="gate">
+    <i class="ti ti-lock"></i>
+    <div class="gate-tx">
+      <strong>この画面は事実の記録のみを行います。</strong>免責の可否・裁量免責の見込みは<strong>資格者（弁護士・司法書士）が判断</strong>します。スタッフは該当の有無と事実関係を聞き取り、判定は行いません（弁護士法72条／司法書士法73条 Gate1）。
+    </div>
+  </div>
+
+  <!-- リスクサマリ -->
+  <div class="risksum">
+    <div class="risk-n" id="riskN" style="color:var(--dtx)">2</div>
+    <div class="risk-meta">
+      <div class="risk-lb" id="riskLb">該当・要確認の項目があります</div>
+      <div class="risk-sub" id="riskSub">資格者確認時に重点的に検討が必要です（「あり」1件・「不明」1件）</div>
+    </div>
+    <div class="risk-pill warn" id="riskPill"><i class="ti ti-flag" style="font-size:10px"></i> 要資格者確認</div>
+  </div>
+
+  <!-- 行為カード群 -->
+  <div id="acts"></div>
+
+</div>
+</div>
+
+<script>
+const ACTS = [
+  {id:'gamble', icon:'ti-dice', color:'var(--dtx)', name:'浪費・賭博・射幸行為', desc:'ギャンブル、過度な浪費、株・FX等の投機による著しい財産減少', law:'252条1項4号', val:'yes',
+    detail:{period:'2021〜2023年頃', amount:'約80万円', text:'パチンコ・競馬。生活費補填の借入の一部が充てられた。2023年以降は行っていない。'}},
+  {id:'henpa', icon:'ti-arrows-exchange', color:'var(--dtx)', name:'偏頗弁済（一部債権者への優先返済）', desc:'特定の債権者にのみ返済・担保提供した', law:'252条1項3号', val:'unk',
+    detail:{period:'不明', amount:'不明', text:'親族からの借入を優先的に返済した可能性あり。時期・金額を本人が確認中。'}},
+  {id:'hide', icon:'ti-eye-off', color:'var(--dtx)', name:'財産の隠匿・廉価売却', desc:'財産を隠す、不当に安く売る、無償で譲渡した', law:'252条1項1号', val:'none', detail:{period:'',amount:'',text:''}},
+  {id:'cash', icon:'ti-credit-card', color:'var(--dtx)', name:'換金行為（クレジットの現金化）', desc:'クレジットカードで商品を購入し転売・換金した', law:'252条1項2号類', val:'none', detail:{period:'',amount:'',text:''}},
+  {id:'fraud', icon:'ti-user-x', color:'var(--dtx)', name:'詐術による借入', desc:'支払見込みがないのに偽って信用取引・借入をした', law:'252条1項5号', val:'none', detail:{period:'',amount:'',text:''}},
+  {id:'book', icon:'ti-book-off', color:'var(--dtx)', name:'帳簿の隠滅・不提出', desc:'業務帳簿等を隠す・偽る・提出しない', law:'252条1項6号', val:'none', detail:{period:'',amount:'',text:''}},
+  {id:'repeat', icon:'ti-rotate', color:'var(--dtx)', name:'7年以内の免責取得', desc:'過去7年以内に免責許可を受けている', law:'252条1項10号', val:'none', detail:{period:'',amount:'',text:''}},
+];
+
+function setVal(id, v){
+  const a = ACTS.find(x=>x.id===id); a.val=v; render();
+}
+
+function render(){
+  document.getElementById('acts').innerHTML = ACTS.map(a=>{
+    const hit = a.val==='yes';
+    const unk = a.val==='unk';
+    const open = hit||unk;
+    return `<div class="actcard${hit?' hit':''}">
+      <div class="acthd">
+        <div class="acticon" style="background:${hit?'var(--dbg)':unk?'var(--wbg)':'var(--bg3)'};color:${hit?'var(--dtx)':unk?'var(--wtx)':'var(--t2)'}"><i class="ti ${a.icon}"></i></div>
+        <div class="actname">
+          <div class="actname-t">${a.name}</div>
+          <div class="actname-d">${a.desc}</div>
+        </div>
+        <span class="law">破産法${a.law}</span>
+        <div class="tri">
+          <button class="v-none${a.val==='none'?' on':''}" onclick="setVal('${a.id}','none')">なし</button>
+          <button class="v-yes${a.val==='yes'?' on':''}" onclick="setVal('${a.id}','yes')">あり</button>
+          <button class="v-unk${a.val==='unk'?' on':''}" onclick="setVal('${a.id}','unk')">不明</button>
+        </div>
+      </div>
+      <div class="actdetail${open?' on':''}">
+        <div class="g3">
+          <div><div class="fieldcf"><div class="lb">時期</div><button class="approx ${a.detail.period&&a.detail.period.includes('頃')?'on':''}" onclick="this.classList.toggle('on')">約</button></div><input type="text" value="${a.detail.period}" placeholder="2022年頃 / 不明" style="width:100%"></div>
+          <div><div class="lb">金額（概算可）</div><input type="text" value="${a.detail.amount}" placeholder="約XX万円 / 不明" style="width:100%"></div>
+          <div><div class="lb">該当の有無の判断</div><input type="text" value="${a.val==='yes'?'該当あり':'要確認（不明）'}" disabled style="width:100%;background:var(--bg3);color:var(--t2)"></div>
+        </div>
+        <div class="lb">具体的な事実（聞き取った内容をそのまま）</div>
+        <textarea style="width:100%" placeholder="本人の説明を記録。評価・判定は記入しない">${a.detail.text}</textarea>
+        ${unk?`<div class="dnote"><i class="ti ti-alert-circle" style="font-size:10px"></i> 「不明」の項目は本人に確認を依頼し、資格者確認までに事実を確定させます。</div>`:''}
+        ${hit?`<div class="dnote"><i class="ti ti-info-circle" style="font-size:10px"></i> 該当ありでも裁量免責（破産法252条2項）の対象になり得ます。反省状況・再発防止・経緯を併せて記録すると資格者の判断材料になります。</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const yes = ACTS.filter(a=>a.val==='yes').length;
+  const unk = ACTS.filter(a=>a.val==='unk').length;
+  const n = yes+unk;
+  document.getElementById('riskN').textContent = n;
+  document.getElementById('riskN').style.color = n>0?'var(--dtx)':'var(--stx)';
+  const pill = document.getElementById('riskPill');
+  if(n===0){
+    document.getElementById('riskLb').textContent='該当・要確認の項目はありません';
+    document.getElementById('riskSub').textContent='現時点で免責不許可事由の申告はなし。資格者が最終確認します。';
+    pill.className='risk-pill ok'; pill.innerHTML='<i class="ti ti-check" style="font-size:10px"></i> 申告なし';
+  } else {
+    document.getElementById('riskLb').textContent='該当・要確認の項目があります';
+    document.getElementById('riskSub').textContent=`資格者確認時に重点的に検討が必要です（「あり」${yes}件・「不明」${unk}件）`;
+    pill.className='risk-pill warn'; pill.innerHTML='<i class="ti ti-flag" style="font-size:10px"></i> 要資格者確認';
+  }
+}
+render();
+</script>
+</body>
+</html>

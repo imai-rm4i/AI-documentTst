@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A3 — §6 負債・債権者 詳細フォーム プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --b1:rgba(0,0,0,0.12);--b2:rgba(0,0,0,0.22);
+  --t1:#1a1a18;--t2:#5c5c58;
+  --ibg:#e6f1fb;--itx:#185fa5;
+  --wbg:#faeeda;--wtx:#854f0b;
+  --sbg:#eaf3de;--stx:#3b6d11;
+  --dbg:#fcebeb;--dtx:#a32d2d;
+  --blue:#378ADD;--green:#639922;
+  --r:8px;--rl:12px
+}
+input,select,textarea{border:0.5px solid var(--b2);border-radius:var(--r);padding:5px 8px;background:var(--bg);color:var(--t1);font-family:inherit;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.w{max-width:940px;margin:0 auto}
+.mh{display:flex;align-items:center;gap:10px;padding:8px 16px;border:0.5px solid var(--b2);border-radius:var(--rl) var(--rl) 0 0;background:var(--bg)}
+.body{padding:20px 24px;border:0.5px solid var(--b1);border-top:none;border-radius:0 0 var(--rl) var(--rl);background:var(--bg)}
+.stitle{font-size:15px;font-weight:500;margin-bottom:4px}
+.sdesc{font-size:12px;color:var(--t2);margin-bottom:14px}
+/* summary bar */
+.sumbar{display:flex;align-items:center;gap:12px;padding:8px 12px;border:0.5px solid var(--b1);border-radius:var(--r);background:var(--bg2);margin-bottom:14px;font-size:12px;flex-wrap:wrap}
+/* creditor card */
+.cc{border:0.5px solid var(--b1);border-radius:var(--r);margin-bottom:8px;background:var(--bg);overflow:hidden}
+.cc.exp{border-color:rgba(55,138,221,0.4);background:#fafcff}
+.ch{display:flex;align-items:center;gap:7px;padding:8px 12px;cursor:pointer;user-select:none}
+.ch:hover{background:var(--bg2)}
+.cc.exp .ch{background:var(--ibg);border-bottom:0.5px solid rgba(55,138,221,0.25)}
+.cnum{width:20px;height:20px;border-radius:50%;background:var(--bg3);border:0.5px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;color:var(--t2)}
+.cc.exp .cnum{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cname{font-weight:500;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;flex-shrink:0;white-space:nowrap}
+.b-cf{background:#f3e6fb;color:#6b2fa0}
+.b-cr{background:#fce8e6;color:#c0341d}
+.b-bk{background:#e0eefa;color:#1a5f8c}
+.b-tx{background:#fff4e0;color:#7d5a10}
+.b-tr{background:var(--wbg);color:var(--wtx)}
+.b-st{background:var(--dbg);color:var(--dtx)}
+.b-ot{background:var(--bg3);color:var(--t2)}
+.camt{font-size:12px;color:var(--t2);flex-shrink:0;white-space:nowrap}
+/* confidence segmented */
+.cf{display:inline-flex;gap:1px;background:var(--bg2);border-radius:4px;padding:2px;flex-shrink:0}
+.cfb{font-size:10px;padding:2px 7px;border-radius:3px;border:none;cursor:pointer;background:none;color:var(--t2);white-space:nowrap}
+.cfb:hover{background:var(--bg3)}
+.cfb.ok{background:var(--bg);color:var(--stx);font-weight:500;box-shadow:inset 0 0 0 0.5px var(--stx)}
+.cfb.est{background:var(--bg);color:var(--wtx);font-weight:500;box-shadow:inset 0 0 0 0.5px var(--wtx)}
+.cfb.chk{background:var(--bg);color:var(--dtx);font-weight:500;box-shadow:inset 0 0 0 0.5px var(--dtx)}
+/* header buttons */
+.hbtn{font-size:11px;padding:2px 8px;border-radius:3px;cursor:pointer;background:none;border:0.5px solid var(--b2);color:var(--t2);flex-shrink:0;white-space:nowrap}
+.hbtn:hover{background:var(--bg2)}
+.hbtn.dup{border-color:var(--blue);color:var(--blue)}
+.hbtn.dup:hover{background:var(--ibg)}
+.hbtn.del{border-color:var(--dtx);color:var(--dtx)}
+.hbtn.del:hover{background:var(--dbg)}
+.tico{font-size:12px;color:var(--t2);flex-shrink:0}
+/* card body */
+.cb{padding:14px 16px;display:none}
+.cc.exp .cb{display:block}
+.sub{font-size:11px;font-weight:500;color:var(--t2);margin:14px 0 8px;padding-bottom:4px;border-bottom:0.5px solid var(--b1);display:flex;align-items:center;gap:5px}
+.sub:first-child{margin-top:0}
+.fl{margin-bottom:10px}
+.lb{font-size:11px;color:var(--t2);margin-bottom:3px}
+.req{color:var(--dtx)}
+.sp2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sp3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.vr{display:flex;align-items:center;gap:4px}
+/* 約 button */
+.ap{font-size:10px;padding:2px 6px;border-radius:3px;border:0.5px solid var(--b2);cursor:pointer;background:none;color:var(--t2);white-space:nowrap;flex-shrink:0}
+.ap.on{background:var(--wbg);color:var(--wtx);border-color:var(--wtx);font-weight:500}
+.hint{font-size:11px;color:var(--t2);margin-top:3px}
+/* amount grid: 元金/利息/損害金/合計 */
+.amtg{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.amttot{font-size:12px;font-weight:500;color:var(--t1);padding:5px 8px;background:var(--bg3);border-radius:var(--r);border:0.5px solid var(--b1);text-align:right;white-space:nowrap;min-width:70px}
+/* 代位弁済 box */
+.tr-wrap{margin-top:6px;border:0.5px solid rgba(171,133,38,0.5);border-radius:var(--r);padding:10px 12px;background:#fffbf2}
+.tr-hd{font-size:11px;font-weight:500;color:var(--wtx);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+/* checkbox rows */
+.chkr{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:12px;cursor:pointer;user-select:none}
+.chkr input{width:14px;height:14px;cursor:pointer;flex-shrink:0;accent-color:var(--blue)}
+.subdtl{border:0.5px solid var(--b1);border-radius:var(--r);padding:8px 10px;background:var(--bg2);margin:4px 0 8px}
+/* add / note */
+.ar{display:flex;align-items:center;gap:6px;padding:7px 12px;border:0.5px dashed var(--b2);border-radius:var(--r);font-size:12px;color:var(--t2);cursor:pointer;background:none;width:100%;margin-top:4px}
+.ar:hover{background:var(--bg2)}
+.note{font-size:11px;color:var(--t2);padding:5px 8px;border-radius:var(--r);background:var(--bg2);margin-bottom:10px}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A3 — §6 負債・債権者 詳細フォームプロトタイプ（繰り返し明細・複製・残高分解・代位弁済/債権譲渡）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <code style="font-size:10px">BK-2026-0042</code>
+  <span>山田 太郎</span>
+  <span style="margin-left:auto;display:flex;gap:14px">
+    <a href="A2_収入資産_詳細フォーム_プロトタイプ.html#s5" style="color:#5c5c58;text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-chevron-left" style="font-size:12px"></i> §5 資産</a>
+    <a href="A10_要注意行為_詳細フォーム_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px">§7 要注意行為 <i class="ti ti-chevron-right" style="font-size:12px"></i></a>
+  </span>
+</div>
+
+<div class="mh">
+  <code style="font-size:11px;color:var(--t2)">BK-2026-0042</code>
+  <span style="font-size:14px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--t2)">第1回面談</span>
+  <span class="badge" style="background:var(--ibg);color:var(--itx);font-size:11px"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--t2)"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+</div>
+<div class="body">
+  <p class="stitle">§6 負債・債権者</p>
+  <p class="sdesc">各債権者の残高は元金・利息・損害金に分けて入力。概算・不明の場合は「約」ボタンまたは「不明」と入力。代位弁済・債権譲渡があった場合は必ず系譜を記録してください。</p>
+  <p class="note"><i class="ti ti-info-circle"></i> <strong>残高0・和解交渉中・時効援用予定の債務も含めて全件記録してください。</strong> 漏れは申立書の誤りになります。</p>
+
+  <!-- サマリーバー -->
+  <div class="sumbar">
+    <i class="ti ti-building-bank" style="color:var(--blue);font-size:16px"></i>
+    <span>債権者 <strong id="total-count">3</strong>件</span>
+    <span style="color:var(--b2)">|</span>
+    <span>合計残高（概算）<strong style="color:var(--blue)" id="total-amt">約 312万円</strong></span>
+    <span style="color:var(--b2)">|</span>
+    <span style="color:var(--t2)">確定 <span style="color:var(--stx);font-weight:500">1</span>件　概算 <span style="color:var(--wtx);font-weight:500">2</span>件</span>
+    <span style="color:var(--b2)">|</span>
+    <span class="badge b-tr"><i class="ti ti-arrows-exchange" style="font-size:10px"></i> 債権譲渡あり 1件</span>
+  </div>
+
+  <!-- ── 債権者カード 1：消費者金融（展開済） ── -->
+  <div class="cc exp" id="cc1">
+    <div class="ch" onclick="toggle('cc1')">
+      <div class="cnum">1</div>
+      <span class="cname">アコム株式会社</span>
+      <span class="badge b-cf">消費者金融</span>
+      <span class="camt">残高 約152万円</span>
+      <div class="cf">
+        <button class="cfb est" onclick="cfClick(this,event)">概算</button>
+        <button class="cfb" onclick="cfClick(this,event)">確定</button>
+        <button class="cfb" onclick="cfClick(this,event)">要確認</button>
+      </div>
+      <button class="hbtn dup" onclick="dupCard('cc1',event)"><i class="ti ti-copy"></i> 複製</button>
+      <button class="hbtn del" onclick="event.stopPropagation();this.closest('.cc').remove()"><i class="ti ti-trash"></i></button>
+      <i class="ti ti-chevron-up tico"></i>
+    </div>
+    <div class="cb">
+      <!-- 基本情報 -->
+      <div class="sub"><i class="ti ti-id-badge"></i> 債権者情報</div>
+      <div class="sp2" style="margin-bottom:10px">
+        <div class="fl">
+          <div class="lb">債権者種別 <span class="req">*</span></div>
+          <select style="width:100%">
+            <option selected>消費者金融</option><option>クレジット（利用残高）</option><option>クレジット（立替分）</option><option>銀行カードローン</option><option>銀行借入（証書）</option><option>信用金庫・農協</option><option>親族・知人</option><option>公租公課（税金）</option><option>社会保険料</option><option>奨学金</option><option>携帯・通信料</option><option>医療費</option><option>保証債務</option><option>その他</option>
+          </select>
+        </div>
+        <div class="fl">
+          <div class="lb">債権者名 <span class="req">*</span></div>
+          <input type="text" value="アコム株式会社" style="width:100%">
+        </div>
+      </div>
+      <div class="fl">
+        <div class="lb">債権者住所</div>
+        <input type="text" value="〒107-8359　東京都港区赤坂2-3-2" style="width:100%">
+        <div class="hint">申立書記載欄あり。不明・確認中の場合は「不明」と入力</div>
+      </div>
+      <div class="sp2">
+        <div class="fl">
+          <div class="lb">取引開始日（借入日）</div>
+          <input type="text" value="2018年4月頃" style="width:100%">
+        </div>
+        <div class="fl">
+          <div class="lb">最終返済日 <span style="font-size:10px;color:var(--wtx)">★ 時効の起算点</span></div>
+          <input type="text" value="2024年11月" style="width:100%">
+        </div>
+      </div>
+
+      <!-- 残高内訳 -->
+      <div class="sub"><i class="ti ti-coins"></i> 残高内訳</div>
+      <div class="amtg">
+        <div>
+          <div class="lb">元金 <span class="req">*</span></div>
+          <div class="vr"><input type="text" value="120万円" class="prin" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap on" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div>
+        </div>
+        <div>
+          <div class="lb">利息</div>
+          <div class="vr"><input type="text" value="22万円" class="intr" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap on" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div>
+        </div>
+        <div>
+          <div class="lb">損害金（遅延損害金）</div>
+          <div class="vr"><input type="text" value="10万円" class="pnlt" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap on" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div>
+        </div>
+        <div>
+          <div class="lb">合計</div>
+          <div class="amttot tot">≈ 152万円</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span class="lb" style="margin:0">確度:</span>
+        <div class="cf"><button class="cfb est" onclick="cfClick(this,event)">概算</button><button class="cfb" onclick="cfClick(this,event)">確定</button><button class="cfb" onclick="cfClick(this,event)">要確認</button></div>
+        <span style="font-size:11px;color:var(--t2)">— 直近明細書で確認予定</span>
+      </div>
+
+      <!-- 代位弁済・債権譲渡 -->
+      <div class="sub"><i class="ti ti-arrows-exchange"></i> 代位弁済・債権譲渡</div>
+      <label class="chkr">
+        <input type="checkbox" onchange="showEl(this,'trbox1')">
+        代位弁済または債権譲渡あり（保証会社・サービサーへの移転）
+      </label>
+      <div id="trbox1" style="display:none">
+        <div class="tr-wrap">
+          <div class="tr-hd"><i class="ti ti-git-branch"></i> 債権系譜</div>
+          <div class="sp3">
+            <div class="fl" style="margin:0">
+              <div class="lb">経緯 <span class="req">*</span></div>
+              <select style="width:100%;font-size:12px"><option>代位弁済</option><option>債権譲渡</option><option>両方</option></select>
+            </div>
+            <div class="fl" style="margin:0">
+              <div class="lb">原債権者（元の貸主）</div>
+              <input type="text" placeholder="例：○○銀行" style="width:100%;font-size:12px">
+            </div>
+            <div class="fl" style="margin:0">
+              <div class="lb">移転日（概算可）</div>
+              <input type="text" placeholder="20XX年X月頃" style="width:100%;font-size:12px">
+            </div>
+          </div>
+          <div class="hint" style="margin-top:6px"><i class="ti ti-info-circle"></i> 現在の権利者は上の「債権者名」欄に入力済み。ここには原債権者（元の貸主）を記録してください。</div>
+        </div>
+      </div>
+
+      <!-- 保証人・担保・係争 -->
+      <div class="sub"><i class="ti ti-shield-check"></i> 保証人・担保・係争</div>
+      <label class="chkr">
+        <input type="checkbox" onchange="showEl(this,'gu1')"> 保証人あり
+      </label>
+      <div id="gu1" style="display:none" class="subdtl">
+        <div class="lb">保証人氏名</div>
+        <input type="text" placeholder="氏名（不明の場合は「不明」）" style="width:100%;font-size:12px">
+      </div>
+      <label class="chkr">
+        <input type="checkbox" onchange="showEl(this,'co1')"> 担保設定あり（不動産・車両等）
+      </label>
+      <div id="co1" style="display:none" class="subdtl">
+        <div class="lb">担保内容</div>
+        <input type="text" placeholder="例：自宅不動産（横浜市西区〜）に抵当権" style="width:100%;font-size:12px">
+      </div>
+      <label class="chkr">
+        <input type="checkbox"> 係争中・金額確認中（受任通知後など）
+      </label>
+    </div>
+  </div>
+
+  <!-- ── 債権者カード 2：クレジット（折りたたみ） ── -->
+  <div class="cc" id="cc2">
+    <div class="ch" onclick="toggle('cc2')">
+      <div class="cnum">2</div>
+      <span class="cname">株式会社クレディセゾン</span>
+      <span class="badge b-cr">クレジット</span>
+      <span class="camt">残高 約80万円</span>
+      <div class="cf">
+        <button class="cfb est" onclick="cfClick(this,event)">概算</button>
+        <button class="cfb" onclick="cfClick(this,event)">確定</button>
+        <button class="cfb" onclick="cfClick(this,event)">要確認</button>
+      </div>
+      <button class="hbtn dup" onclick="dupCard('cc2',event)"><i class="ti ti-copy"></i> 複製</button>
+      <button class="hbtn del" onclick="event.stopPropagation();this.closest('.cc').remove()"><i class="ti ti-trash"></i></button>
+      <i class="ti ti-chevron-down tico"></i>
+    </div>
+    <div class="cb">
+      <div class="sub"><i class="ti ti-id-badge"></i> 債権者情報</div>
+      <div class="sp2" style="margin-bottom:10px">
+        <div class="fl"><div class="lb">債権者種別</div><select style="width:100%"><option>消費者金融</option><option selected>クレジット（利用残高）</option></select></div>
+        <div class="fl"><div class="lb">債権者名</div><input type="text" value="株式会社クレディセゾン" style="width:100%"></div>
+      </div>
+      <div class="fl"><div class="lb">債権者住所</div><input type="text" value="〒171-8701　東京都豊島区東池袋3-1-1" style="width:100%"></div>
+      <div class="sp2">
+        <div class="fl"><div class="lb">取引開始日</div><input type="text" value="2019年6月" style="width:100%"></div>
+        <div class="fl"><div class="lb">最終返済日 <span style="font-size:10px;color:var(--wtx)">★ 時効の起算点</span></div><input type="text" value="2024年9月" style="width:100%"></div>
+      </div>
+      <div class="sub"><i class="ti ti-coins"></i> 残高内訳</div>
+      <div class="amtg">
+        <div><div class="lb">元金</div><div class="vr"><input type="text" value="65万円" class="prin" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap on" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">利息</div><div class="vr"><input type="text" value="10万円" class="intr" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap on" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">損害金</div><div class="vr"><input type="text" value="5万円" class="pnlt" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">合計</div><div class="amttot tot">≈ 80万円</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span class="lb" style="margin:0">確度:</span>
+        <div class="cf"><button class="cfb est" onclick="cfClick(this,event)">概算</button><button class="cfb" onclick="cfClick(this,event)">確定</button><button class="cfb" onclick="cfClick(this,event)">要確認</button></div>
+      </div>
+      <div class="sub"><i class="ti ti-arrows-exchange"></i> 代位弁済・債権譲渡</div>
+      <label class="chkr"><input type="checkbox"> 代位弁済または債権譲渡あり</label>
+      <div class="sub"><i class="ti ti-shield-check"></i> 保証人・担保・係争</div>
+      <label class="chkr"><input type="checkbox"> 保証人あり</label>
+      <label class="chkr"><input type="checkbox"> 担保設定あり</label>
+      <label class="chkr"><input type="checkbox"> 係争中・金額確認中</label>
+    </div>
+  </div>
+
+  <!-- ── 債権者カード 3：債権譲渡あり（折りたたみ） ── -->
+  <div class="cc" id="cc3">
+    <div class="ch" onclick="toggle('cc3')">
+      <div class="cnum">3</div>
+      <span class="cname">○○債権回収株式会社</span>
+      <span class="badge b-cf">消費者金融</span>
+      <span class="badge b-tr"><i class="ti ti-arrows-exchange" style="font-size:10px"></i> 債権譲渡</span>
+      <span class="camt">残高 約80万円</span>
+      <div class="cf">
+        <button class="cfb" onclick="cfClick(this,event)">概算</button>
+        <button class="cfb ok" onclick="cfClick(this,event)">確定</button>
+        <button class="cfb" onclick="cfClick(this,event)">要確認</button>
+      </div>
+      <button class="hbtn dup" onclick="dupCard('cc3',event)"><i class="ti ti-copy"></i> 複製</button>
+      <button class="hbtn del" onclick="event.stopPropagation();this.closest('.cc').remove()"><i class="ti ti-trash"></i></button>
+      <i class="ti ti-chevron-down tico"></i>
+    </div>
+    <div class="cb">
+      <div class="sub"><i class="ti ti-id-badge"></i> 債権者情報</div>
+      <div class="sp2" style="margin-bottom:10px">
+        <div class="fl"><div class="lb">債権者種別</div><select style="width:100%"><option selected>消費者金融</option></select></div>
+        <div class="fl"><div class="lb">債権者名（現在の権利者）</div><input type="text" value="○○債権回収株式会社" style="width:100%"></div>
+      </div>
+      <div class="fl"><div class="lb">債権者住所</div><input type="text" value="〒000-0000　東京都〜（確認中）" style="width:100%"></div>
+      <div class="sp2">
+        <div class="fl"><div class="lb">取引開始日</div><input type="text" value="2017年9月" style="width:100%"></div>
+        <div class="fl"><div class="lb">最終返済日 <span style="font-size:10px;color:var(--wtx)">★ 時効の起算点</span></div><input type="text" value="2023年1月" style="width:100%"></div>
+      </div>
+      <div class="sub"><i class="ti ti-coins"></i> 残高内訳</div>
+      <div class="amtg">
+        <div><div class="lb">元金</div><div class="vr"><input type="text" value="70万円" class="prin" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">利息</div><div class="vr"><input type="text" value="7万円" class="intr" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">損害金</div><div class="vr"><input type="text" value="3万円" class="pnlt" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">合計</div><div class="amttot tot">80万円</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span class="lb" style="margin:0">確度:</span>
+        <div class="cf"><button class="cfb" onclick="cfClick(this,event)">概算</button><button class="cfb ok" onclick="cfClick(this,event)">確定</button><button class="cfb" onclick="cfClick(this,event)">要確認</button></div>
+      </div>
+      <!-- 代位弁済：初期表示済み（債権譲渡あり） -->
+      <div class="sub"><i class="ti ti-arrows-exchange"></i> 代位弁済・債権譲渡</div>
+      <label class="chkr">
+        <input type="checkbox" checked onchange="showEl(this,'trbox3')">
+        代位弁済または債権譲渡あり（保証会社・サービサーへの移転）
+      </label>
+      <div id="trbox3">
+        <div class="tr-wrap">
+          <div class="tr-hd"><i class="ti ti-git-branch"></i> 債権系譜</div>
+          <div class="sp3">
+            <div class="fl" style="margin:0">
+              <div class="lb">経緯</div>
+              <select style="width:100%;font-size:12px"><option>代位弁済</option><option selected>債権譲渡</option><option>両方</option></select>
+            </div>
+            <div class="fl" style="margin:0">
+              <div class="lb">原債権者（元の貸主）</div>
+              <input type="text" value="アイフル株式会社" style="width:100%;font-size:12px">
+            </div>
+            <div class="fl" style="margin:0">
+              <div class="lb">移転日</div>
+              <input type="text" value="2023年3月" style="width:100%;font-size:12px">
+            </div>
+          </div>
+          <div class="hint" style="margin-top:6px"><i class="ti ti-info-circle"></i> アイフルの債権が○○債権回収へ譲渡された。現権利者は上の欄に入力済み。</div>
+        </div>
+      </div>
+      <div class="sub"><i class="ti ti-shield-check"></i> 保証人・担保・係争</div>
+      <label class="chkr"><input type="checkbox"> 保証人あり</label>
+      <label class="chkr"><input type="checkbox"> 担保設定あり</label>
+      <label class="chkr"><input type="checkbox"> 係争中・金額確認中</label>
+    </div>
+  </div>
+
+  <!-- 追加ボタン -->
+  <button class="ar" id="add-btn" onclick="addCard()">
+    <i class="ti ti-plus"></i> 債権者を追加
+  </button>
+</div>
+</div>
+
+<script>
+let seq = 3;
+
+function toggle(id){
+  const cc = document.getElementById(id);
+  const nowExp = !cc.classList.contains('exp');
+  cc.classList.toggle('exp', nowExp);
+  const ico = cc.querySelector('.tico');
+  if(ico) ico.className = 'ti ' + (nowExp ? 'ti-chevron-up' : 'ti-chevron-down') + ' tico';
+}
+
+function showEl(chk, id){
+  const el = document.getElementById(id);
+  if(el) el.style.display = chk.checked ? 'block' : 'none';
+}
+
+function cfClick(btn, e){
+  e.stopPropagation();
+  const cf = btn.closest('.cf');
+  cf.querySelectorAll('.cfb').forEach(b => b.classList.remove('ok','est','chk'));
+  const t = btn.textContent.trim();
+  if(t === '概算') btn.classList.add('est');
+  else if(t === '確定') btn.classList.add('ok');
+  else btn.classList.add('chk');
+}
+
+function parseMAN(s){
+  const m = s.replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*万/);
+  return m ? parseFloat(m[1]) : null;
+}
+
+function calcTot(inp){
+  const amtg = inp.closest('.amtg');
+  if(!amtg) return;
+  const prin = parseMAN(amtg.querySelector('.prin').value || '');
+  const intr = parseMAN(amtg.querySelector('.intr').value || '');
+  const pnlt = parseMAN(amtg.querySelector('.pnlt').value || '');
+  const tot = amtg.querySelector('.tot');
+  if(!tot) return;
+  const vals = [prin, intr, pnlt].filter(v => v !== null);
+  if(vals.length === 3){
+    const s = prin + intr + pnlt;
+    tot.textContent = '≈ ' + s + '万円';
+  } else {
+    tot.textContent = '—';
+  }
+}
+
+function dupCard(id, e){
+  e.stopPropagation();
+  const src = document.getElementById(id);
+  const clone = src.cloneNode(true);
+  seq++;
+  clone.id = 'cc' + seq;
+  const cnum = clone.querySelector('.cnum');
+  if(cnum) cnum.textContent = seq;
+  const cname = clone.querySelector('.cname');
+  if(cname) cname.textContent = cname.textContent + '（複製）';
+  // collapse
+  clone.classList.remove('exp');
+  const ico = clone.querySelector('.tico');
+  if(ico) ico.className = 'ti ti-chevron-down tico';
+  // rewire onclick attributes
+  const ch = clone.querySelector('.ch');
+  if(ch) ch.setAttribute('onclick', "toggle('" + clone.id + "')");
+  clone.querySelectorAll('.hbtn.dup').forEach(b => b.setAttribute('onclick', "dupCard('" + clone.id + "',event)"));
+  clone.querySelectorAll('.hbtn.del').forEach(b => b.setAttribute('onclick', "event.stopPropagation();this.closest('.cc').remove()"));
+  src.parentNode.insertBefore(clone, src.nextSibling);
+}
+
+function addCard(){
+  seq++;
+  const n = seq;
+  const html = `<div class="cc exp" id="cc${n}">
+    <div class="ch" onclick="toggle('cc${n}')">
+      <div class="cnum" style="background:var(--blue);color:#fff;border-color:var(--blue)">${n}</div>
+      <span class="cname">（新規債権者）</span>
+      <span class="badge b-ot">未設定</span>
+      <span class="camt">残高 未入力</span>
+      <div class="cf">
+        <button class="cfb" onclick="cfClick(this,event)">概算</button>
+        <button class="cfb" onclick="cfClick(this,event)">確定</button>
+        <button class="cfb" onclick="cfClick(this,event)">要確認</button>
+      </div>
+      <button class="hbtn dup" onclick="dupCard('cc${n}',event)"><i class="ti ti-copy"></i> 複製</button>
+      <button class="hbtn del" onclick="event.stopPropagation();this.closest('.cc').remove()"><i class="ti ti-trash"></i></button>
+      <i class="ti ti-chevron-up tico"></i>
+    </div>
+    <div class="cb">
+      <div class="sub"><i class="ti ti-id-badge"></i> 債権者情報</div>
+      <div class="sp2" style="margin-bottom:10px">
+        <div class="fl"><div class="lb">債権者種別 <span class="req">*</span></div>
+          <select style="width:100%"><option value="">選択してください</option><option>消費者金融</option><option>クレジット（利用残高）</option><option>クレジット（立替分）</option><option>銀行カードローン</option><option>銀行借入（証書）</option><option>信用金庫・農協</option><option>親族・知人</option><option>公租公課（税金）</option><option>社会保険料</option><option>奨学金</option><option>携帯・通信料</option><option>医療費</option><option>保証債務</option><option>その他</option></select>
+        </div>
+        <div class="fl"><div class="lb">債権者名 <span class="req">*</span></div><input type="text" placeholder="正式名称" style="width:100%"></div>
+      </div>
+      <div class="fl"><div class="lb">債権者住所</div><input type="text" placeholder="〒000-0000　都道府県…（不明可）" style="width:100%"><div class="hint">不明・確認中の場合は「不明」と入力</div></div>
+      <div class="sp2">
+        <div class="fl"><div class="lb">取引開始日</div><input type="text" placeholder="20XX年X月頃" style="width:100%"></div>
+        <div class="fl"><div class="lb">最終返済日 <span style="font-size:10px;color:var(--wtx)">★ 時効の起算点</span></div><input type="text" placeholder="20XX年X月" style="width:100%"></div>
+      </div>
+      <div class="sub"><i class="ti ti-coins"></i> 残高内訳</div>
+      <div class="amtg">
+        <div><div class="lb">元金 <span class="req">*</span></div><div class="vr"><input type="text" placeholder="不明可" class="prin" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">利息</div><div class="vr"><input type="text" placeholder="不明可" class="intr" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">損害金</div><div class="vr"><input type="text" placeholder="不明可" class="pnlt" style="flex:1;font-size:12px" oninput="calcTot(this)"><button class="ap" onclick="this.classList.toggle('on');event.stopPropagation()">約</button></div></div>
+        <div><div class="lb">合計</div><div class="amttot tot">—</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span class="lb" style="margin:0">確度:</span>
+        <div class="cf"><button class="cfb" onclick="cfClick(this,event)">概算</button><button class="cfb" onclick="cfClick(this,event)">確定</button><button class="cfb" onclick="cfClick(this,event)">要確認</button></div>
+      </div>
+      <div class="sub"><i class="ti ti-arrows-exchange"></i> 代位弁済・債権譲渡</div>
+      <label class="chkr"><input type="checkbox" onchange="showEl(this,'trbox${n}')"> 代位弁済または債権譲渡あり（保証会社・サービサーへの移転）</label>
+      <div id="trbox${n}" style="display:none">
+        <div class="tr-wrap">
+          <div class="tr-hd"><i class="ti ti-git-branch"></i> 債権系譜</div>
+          <div class="sp3">
+            <div class="fl" style="margin:0"><div class="lb">経緯</div><select style="width:100%;font-size:12px"><option>代位弁済</option><option>債権譲渡</option><option>両方</option></select></div>
+            <div class="fl" style="margin:0"><div class="lb">原債権者（元の貸主）</div><input type="text" placeholder="例：○○銀行" style="width:100%;font-size:12px"></div>
+            <div class="fl" style="margin:0"><div class="lb">移転日（概算可）</div><input type="text" placeholder="20XX年X月頃" style="width:100%;font-size:12px"></div>
+          </div>
+          <div class="hint" style="margin-top:6px"><i class="ti ti-info-circle"></i> 現在の権利者は上の「債権者名」欄に入力済み。ここには原債権者を記録してください。</div>
+        </div>
+      </div>
+      <div class="sub"><i class="ti ti-shield-check"></i> 保証人・担保・係争</div>
+      <label class="chkr"><input type="checkbox"> 保証人あり</label>
+      <label class="chkr"><input type="checkbox"> 担保設定あり</label>
+      <label class="chkr"><input type="checkbox"> 係争中・金額確認中</label>
+    </div>
+  </div>`;
+  const btn = document.getElementById('add-btn');
+  btn.insertAdjacentHTML('beforebegin', html);
+}
+</script>
+</body>
+</html>

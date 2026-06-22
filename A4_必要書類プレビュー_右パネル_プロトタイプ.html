@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A4 — 必要書類プレビュー 右パネル プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --b1:rgba(0,0,0,0.12);--b2:rgba(0,0,0,0.22);
+  --t1:#1a1a18;--t2:#5c5c58;
+  --ibg:#e6f1fb;--itx:#185fa5;
+  --wbg:#faeeda;--wtx:#854f0b;
+  --sbg:#eaf3de;--stx:#3b6d11;
+  --dbg:#fcebeb;--dtx:#a32d2d;
+  --blue:#378ADD;--green:#639922;
+  --r:8px;--rl:12px
+}
+.w{max-width:1000px;margin:0 auto}
+.mh{display:flex;align-items:center;gap:10px;padding:8px 16px;border:0.5px solid var(--b2);border-radius:var(--rl) var(--rl) 0 0;background:var(--bg)}
+.layout{display:grid;grid-template-columns:220px 1fr;border:0.5px solid var(--b1);border-top:none;border-radius:0 0 var(--rl) var(--rl);overflow:hidden}
+
+/* 左：連動元スイッチ */
+.cpane{padding:14px;border-right:0.5px solid var(--b1);background:var(--bg2)}
+.cpane-title{font-size:10px;font-weight:500;color:var(--t2);margin-bottom:10px;display:flex;align-items:center;gap:4px}
+.jtabs{display:flex;border:0.5px solid var(--b2);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.jt{flex:1;padding:5px 0;text-align:center;font-size:11px;cursor:pointer;border-right:0.5px solid var(--b2);color:var(--t2);background:var(--bg);user-select:none}
+.jt:last-child{border-right:none}
+.jt.on{background:var(--blue);color:#fff;font-weight:500}
+.cg{font-size:9px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:0.04em;margin:10px 0 5px;padding-top:8px;border-top:0.5px solid var(--b1)}
+.cg:first-of-type{margin-top:0;border-top:none;padding-top:0}
+.cr{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;cursor:pointer;user-select:none}
+.cr input[type=checkbox]{width:13px;height:13px;cursor:pointer;flex-shrink:0;accent-color:var(--blue)}
+.srcbadge{font-size:9px;color:var(--t2);padding:0 3px;border-radius:2px;background:var(--bg3);margin-left:auto;flex-shrink:0}
+.cpane-note{margin-top:12px;padding-top:10px;border-top:0.5px solid var(--b1);font-size:10px;color:var(--t2);line-height:1.5}
+
+/* 右：書類パネル */
+.dpane{padding:14px 16px;background:var(--bg);overflow-y:auto;max-height:680px}
+.dpane-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:0.5px solid var(--b1)}
+.dtitle{font-size:13px;font-weight:500}
+.dsub{font-size:10px;color:var(--t2)}
+.prog-wrap{margin-left:auto;display:flex;align-items:center;gap:8px}
+.prog-txt{font-size:11px;white-space:nowrap}
+.prog-bar{width:70px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:3px;transition:width 0.25s}
+/* filter */
+.filters{display:flex;gap:4px;margin-bottom:10px}
+.fb{font-size:10px;padding:2px 9px;border-radius:3px;border:0.5px solid var(--b2);cursor:pointer;background:none;color:var(--t2)}
+.fb:hover{background:var(--bg2)}
+.fb.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* doc list */
+.dcat{font-size:10px;font-weight:500;color:var(--t2);margin:10px 0 0;padding:4px 0 3px;border-bottom:0.5px solid var(--b1);display:flex;align-items:center;gap:4px}
+.dcat:first-of-type{margin-top:0}
+.dr{display:flex;align-items:flex-start;gap:8px;padding:6px 2px;border-bottom:0.5px solid rgba(0,0,0,0.06)}
+.dr:last-child{border-bottom:none}
+.dr-body{flex:1;min-width:0}
+.dr-name{font-size:12px;line-height:1.4;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dr-note{font-size:10px;color:var(--t2);margin-top:2px;line-height:1.4}
+/* badges */
+.badge{font-size:9px;font-weight:500;padding:1px 5px;border-radius:3px;white-space:nowrap;display:inline-block;flex-shrink:0}
+.b-yoko{background:#e6f1fb;color:#185fa5}
+.b-auto{background:var(--sbg);color:var(--stx)}
+.b-src{background:var(--bg3);color:var(--t2)}
+.b-tbd{background:#fff4e0;color:#7d5a10}
+/* status button: cycles 未→受領→不要→未 */
+.sts{font-size:10px;padding:2px 7px;border-radius:3px;border:0.5px solid var(--b2);cursor:pointer;background:none;color:var(--t2);white-space:nowrap;flex-shrink:0;min-width:44px;text-align:center;transition:all 0.1s}
+.sts.rcv{background:var(--sbg);color:var(--stx);border-color:var(--stx);font-weight:500}
+.sts.na{background:var(--wbg);color:var(--wtx);border-color:var(--wtx);font-weight:500}
+.sts.auto{background:var(--sbg);color:var(--stx);border-color:transparent;cursor:default;font-size:9px}
+/* alert for TBD courts */
+.tbd-alert{padding:10px 12px;border:0.5px solid rgba(171,133,38,0.5);border-radius:var(--r);background:#fffbf2;font-size:11px;color:var(--wtx);margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.empty{padding:24px;text-align:center;font-size:12px;color:var(--t2)}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A4 — 右パネル 必要書類プレビュー プロトタイプ（管轄連動・案件条件連動・受領状況サイクル）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <code style="font-size:10px">BK-2026-0042</code>
+  <span>山田 太郎</span>
+  <span style="margin-left:auto;display:flex;gap:14px">
+    <span style="color:#5c5c58">必要書類プレビュー（参照用）</span>
+    <a href="A6_書類回収管理_案件別_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px">書類回収管理へ <i class="ti ti-chevron-right" style="font-size:12px"></i></a>
+  </span>
+</div>
+
+<div class="mh">
+  <code style="font-size:11px;color:var(--t2)">BK-2026-0042</code>
+  <span style="font-size:14px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--t2)">第1回面談</span>
+  <span style="font-size:11px;padding:2px 7px;border-radius:3px;background:var(--ibg);color:var(--itx)"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--t2)"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+</div>
+<div class="layout">
+
+  <!-- ── 左：連動元スイッチ ── -->
+  <div class="cpane">
+    <div class="cpane-title"><i class="ti ti-sliders-horizontal"></i> 書類リスト連動元</div>
+
+    <div class="cg">§0 管轄（提出先裁判所）</div>
+    <div class="jtabs">
+      <div class="jt on" data-j="tokyo" onclick="setJuri('tokyo')">東京支店</div>
+      <div class="jt" data-j="yoko" onclick="setJuri('yoko')">横浜支店</div>
+      <div class="jt" data-j="fuku" onclick="setJuri('fuku')">博多支店</div>
+    </div>
+
+    <div class="cg">§1 本人・世帯</div>
+    <label class="cr"><input type="checkbox" id="c-spouse" checked onchange="render()"> 配偶者あり <span class="srcbadge">§1</span></label>
+    <label class="cr"><input type="checkbox" id="c-dependent" onchange="render()"> 扶養家族あり <span class="srcbadge">§1</span></label>
+
+    <div class="cg">§3 収入・職業</div>
+    <label class="cr"><input type="checkbox" id="c-employed" checked onchange="render()"> 給与所得あり <span class="srcbadge">§3</span></label>
+    <label class="cr"><input type="checkbox" id="c-pension" onchange="render()"> 年金受給あり <span class="srcbadge">§3</span></label>
+    <label class="cr"><input type="checkbox" id="c-selfempl" onchange="render()"> 自営業あり <span class="srcbadge">§3</span></label>
+
+    <div class="cg">§5 資産</div>
+    <label class="cr"><input type="checkbox" id="c-property" checked onchange="render()"> 不動産あり <span class="srcbadge">§5</span></label>
+    <label class="cr"><input type="checkbox" id="c-car" onchange="render()"> 自動車あり <span class="srcbadge">§5</span></label>
+    <label class="cr"><input type="checkbox" id="c-insurance" checked onchange="render()"> 生命保険あり <span class="srcbadge">§5</span></label>
+    <label class="cr"><input type="checkbox" id="c-stocks" onchange="render()"> 有価証券あり <span class="srcbadge">§5</span></label>
+    <label class="cr"><input type="checkbox" id="c-overpaid" onchange="render()"> 過払金見込み <span class="srcbadge">§5</span></label>
+
+    <div class="cpane-note"><i class="ti ti-info-circle"></i> 本番では §0〜§6 の入力値から自動連動。ここは検証用の手動スイッチです。</div>
+  </div>
+
+  <!-- ── 右：書類プレビューパネル ── -->
+  <div class="dpane">
+    <div class="dpane-hd">
+      <i class="ti ti-checklist" style="color:var(--blue);font-size:20px;flex-shrink:0"></i>
+      <div>
+        <div class="dtitle" id="panel-title">必要書類 — 横浜地裁</div>
+        <div class="dsub" id="panel-sub">横浜地裁 第5民事部 書記官室</div>
+      </div>
+      <div class="prog-wrap">
+        <span class="prog-txt" id="prog-txt">受領 0 / 0件</span>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div id="tbd-alert" style="display:none" class="tbd-alert">
+      <i class="ti ti-alert-triangle" style="flex-shrink:0;margin-top:1px"></i>
+      <span id="tbd-msg"></span>
+    </div>
+
+    <div class="filters">
+      <button class="fb on" data-f="all" onclick="setFilter('all')">全表示</button>
+      <button class="fb" data-f="pending" onclick="setFilter('pending')">未受領のみ</button>
+      <button class="fb" data-f="done" onclick="setFilter('done')">受領済のみ</button>
+    </div>
+
+    <div id="doc-list"></div>
+  </div>
+</div>
+</div>
+
+<script>
+let juri = 'tokyo';
+let filterMode = 'all';
+
+// 書類マスタ
+// cond: 表示条件（null=常時）
+// courts: 対象管轄（null=全管轄）
+// notes: 管轄別の補足テキスト
+// yokoSpec: 横浜固有フラグ
+const DOCS = [
+  // 全件必須
+  {id:'petition', cat:'全件必須', label:'申立書・陳述書', auto:true},
+  {id:'idcard', cat:'全件必須', label:'本人確認書類（運転免許証・マイナンバーカード等）'},
+  {id:'juminhyo', cat:'全件必須', label:'住民票（世帯全員・発行3ヶ月以内）'},
+  {id:'tsuchou', cat:'預貯金口座（全口座）',
+    label:'預金通帳（全口座・全ページ）',
+    notes:{
+      yoko:'横浜地裁：直近2年分が必要（全国標準は1年分）。休眠口座も含む。',
+      tokyo:'東京地裁：直近1年分（様式確認中）',
+      fuku:'福岡地裁：詳細未調査'
+    },
+    yokoSpec:true},
+
+  // 収入証明
+  {id:'kyuyo', cat:'収入証明', label:'給与明細（直近3ヶ月分）', cond:'employed'},
+  {id:'gensen', cat:'収入証明', label:'源泉徴収票または確定申告書（直近2年）', cond:'employed'},
+  {id:'taishoku', cat:'収入証明', label:'退職金支給可能証明書（在職者）', cond:'employed'},
+  {id:'nenkin', cat:'収入証明', label:'年金証書・振込通知書（直近1年分）', cond:'pension'},
+  {id:'jieigy', cat:'収入証明', label:'確定申告書・青色申告決算書（直近2年）', cond:'selfempl'},
+
+  // 不動産
+  {id:'kotei', cat:'不動産', label:'固定資産評価証明書', cond:'property'},
+  {id:'toki', cat:'不動産', label:'登記事項証明書（全部事項）', cond:'property'},
+
+  // 自動車
+  {id:'shaken', cat:'自動車', label:'自動車検査証（車検証）', cond:'car'},
+  {id:'satei', cat:'自動車', label:'自動車査定書（ディーラー等）', cond:'car'},
+
+  // 保険
+  {id:'kaiyaku', cat:'生命保険', label:'解約返戻金証明書', cond:'insurance'},
+
+  // 有価証券
+  {id:'shoken', cat:'有価証券', label:'証券残高証明書（証券会社発行）', cond:'stocks'},
+
+  // 過払金
+  {id:'kabarahi', cat:'過払金', label:'過払金計算書（資格者作成）', cond:'overpaid'},
+
+  // 配偶者
+  {id:'haigusha', cat:'配偶者', label:'配偶者の収入証明書（源泉徴収票等）', cond:'spouse'},
+
+  // 横浜固有
+  {id:'yoko_list', cat:'横浜固有書類', label:'債権者一覧表（横浜地裁専用様式）',
+    courts:['yoko'], yokoSpec:true,
+    notes:{yoko:'横浜地裁専用書式。東京・福岡では不要。書式はウェブサイトからDL。'}},
+  {id:'yoko_map', cat:'横浜固有書類', label:'不動産所在地図（横浜地裁要求）',
+    courts:['yoko'], cond:'property', yokoSpec:true,
+    notes:{yoko:'横浜地裁が不動産案件で要求する場合がある（担当書記官確認要）'}},
+];
+
+// 受領ステータスストア
+const sts = {};
+DOCS.forEach(d => { sts[d.id] = 'none'; });
+
+function cond(key){ const el = document.getElementById('c-'+key); return el ? el.checked : false; }
+
+function isVisible(doc){
+  if(doc.courts && !doc.courts.includes(juri)) return false;
+  if(doc.cond && !cond(doc.cond)) return false;
+  const s = sts[doc.id];
+  if(filterMode === 'pending' && (s !== 'none' || doc.auto)) return false;
+  if(filterMode === 'done' && s !== 'rcv' && !doc.auto) return false;
+  return true;
+}
+
+function srcSection(condKey){
+  return {employed:'3',pension:'3',selfempl:'3',spouse:'1',dependent:'1',property:'5',car:'5',insurance:'5',stocks:'5',overpaid:'5'}[condKey] || '?';
+}
+
+const JURILABELS = {
+  tokyo:{title:'必要書類 — 東京支店（東京地裁）', sub:'東京地裁 破産再生部 ※書類様式確認中', tbd:true, tbdMsg:'東京支店管轄（東京地裁）の正式書類様式は未取得です（調査中）。申立前に必ず書記官室へ確認してください。'},
+  yoko:{title:'必要書類 — 横浜支店（横浜地裁）', sub:'横浜地裁 第5民事部 書記官室', tbd:false},
+  fuku:{title:'必要書類 — 博多支店（福岡地裁）', sub:'福岡地裁 ※詳細未調査', tbd:true, tbdMsg:'博多支店管轄（福岡地裁）の必要書類は未調査です。このリストは暫定参照用です。申立前に管轄書記官室へ要確認。'},
+};
+
+function render(){
+  const jl = JURILABELS[juri];
+  document.getElementById('panel-title').textContent = jl.title;
+  document.getElementById('panel-sub').textContent = jl.sub;
+  const tbdEl = document.getElementById('tbd-alert');
+  if(jl.tbd){ tbdEl.style.display='flex'; document.getElementById('tbd-msg').textContent = jl.tbdMsg; }
+  else { tbdEl.style.display='none'; }
+
+  // group
+  const vis = DOCS.filter(d => isVisible(d));
+  const groups = {};
+  vis.forEach(d => { if(!groups[d.cat]) groups[d.cat] = []; groups[d.cat].push(d); });
+
+  // progress (exclude auto)
+  const allNonAuto = DOCS.filter(d => !d.auto && isVisible(d));
+  const rcved = allNonAuto.filter(d => sts[d.id] === 'rcv');
+  const tot = allNonAuto.length;
+  document.getElementById('prog-txt').textContent = '受領 '+rcved.length+' / '+tot+'件';
+  document.getElementById('prog-fill').style.width = tot > 0 ? (rcved.length/tot*100)+'%' : '0%';
+
+  let html = '';
+  Object.keys(groups).forEach(cat => {
+    html += `<div class="dcat"><i class="ti ti-folder" style="font-size:11px"></i> ${cat}</div>`;
+    groups[cat].forEach(doc => {
+      const s = sts[doc.id];
+      let stsHtml;
+      if(doc.auto){
+        stsHtml = `<span class="sts auto">✓ 自動</span>`;
+      } else {
+        const cls = s==='rcv'?'sts rcv':s==='na'?'sts na':'sts';
+        const lbl = s==='rcv'?'受領済':s==='na'?'不要':'未';
+        stsHtml = `<button class="${cls}" onclick="cycleSts('${doc.id}')">${lbl}</button>`;
+      }
+      const note = doc.notes ? doc.notes[juri] : '';
+      const isYokoSpec = doc.yokoSpec && juri === 'yoko';
+      let badges = '';
+      if(doc.auto) badges += `<span class="badge b-auto">自動生成</span>`;
+      if(isYokoSpec) badges += `<span class="badge b-yoko">横浜固有</span>`;
+      if(doc.cond) badges += `<span class="badge b-src">§${srcSection(doc.cond)}連動</span>`;
+      if(jl.tbd && !doc.courts) badges += `<span class="badge b-tbd">要確認</span>`;
+
+      const dimmed = doc.auto ? 'opacity:0.75' : '';
+      html += `<div class="dr" style="${dimmed}">
+        ${stsHtml}
+        <div class="dr-body">
+          <div class="dr-name">${doc.label} ${badges}</div>
+          ${note ? `<div class="dr-note"><i class="ti ti-info-circle" style="font-size:10px"></i> ${note}</div>` : ''}
+        </div>
+      </div>`;
+    });
+  });
+
+  if(!html) html = `<div class="empty"><i class="ti ti-check" style="font-size:24px;color:var(--green)"></i><br>表示する書類がありません（フィルターを確認）</div>`;
+  document.getElementById('doc-list').innerHTML = html;
+}
+
+function cycleSts(id){
+  const cur = sts[id];
+  sts[id] = cur==='none'?'rcv':cur==='rcv'?'na':'none';
+  render();
+}
+
+function setJuri(j){
+  juri = j;
+  document.querySelectorAll('.jt').forEach(t => t.classList.toggle('on', t.dataset.j===j));
+  render();
+}
+
+function setFilter(f){
+  filterMode = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.toggle('on', b.dataset.f===f));
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

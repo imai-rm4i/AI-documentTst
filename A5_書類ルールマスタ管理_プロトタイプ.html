@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A5 — 書類ルールマスタ管理 プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --b1:rgba(0,0,0,0.12);--b2:rgba(0,0,0,0.22);
+  --t1:#1a1a18;--t2:#5c5c58;
+  --ibg:#e6f1fb;--itx:#185fa5;
+  --wbg:#faeeda;--wtx:#854f0b;
+  --sbg:#eaf3de;--stx:#3b6d11;
+  --dbg:#fcebeb;--dtx:#a32d2d;
+  --blue:#378ADD;--green:#639922;--adm:#2c2270;--adml:#dcdaf5;
+  --r:8px;--rl:12px
+}
+input,select,textarea{border:0.5px solid var(--b2);border-radius:var(--r);padding:4px 7px;background:var(--bg);color:var(--t1);font-family:inherit;font-size:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:38px}
+.w{max-width:1060px;margin:0 auto}
+/* ── 管理者ヘッダ（案件画面と視覚的に区別：濃紫） */
+.adh{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:var(--rl) var(--rl) 0 0;background:var(--adm);color:#fff;font-size:12px}
+.adh i{font-size:16px;opacity:0.8}
+.adh-title{font-size:14px;font-weight:500}
+.adh-sep{color:rgba(255,255,255,0.3);margin:0 4px}
+.adh-sub{opacity:0.75}
+.adh-badge{font-size:9px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.18);color:rgba(255,255,255,0.95);font-weight:500}
+/* ── 管轄タブ */
+.tabbar{display:flex;border:0.5px solid var(--b2);border-top:none;background:var(--bg2)}
+.tab{flex:1;padding:9px 6px;font-size:12px;border:none;background:none;cursor:pointer;color:var(--t2);border-right:0.5px solid var(--b1);position:relative;transition:background 0.12s;text-align:center}
+.tab:last-child{border-right:none}
+.tab:hover{background:var(--bg3)}
+.tab.on{background:var(--bg);color:var(--t1);font-weight:500}
+.tab.on::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--blue)}
+.tab-ver{font-size:9px;font-weight:normal;color:var(--t2);display:block;margin-top:2px}
+.tab.on .tab-ver{color:var(--t2)}
+/* ── バージョン情報バー */
+.verbar{display:flex;align-items:center;gap:12px;padding:9px 16px;border:0.5px solid var(--b1);border-top:none;background:var(--bg);flex-wrap:wrap}
+.vi{display:flex;flex-direction:column;gap:1px;min-width:64px}
+.vi-l{font-size:9px;color:var(--t2)}
+.vi-v{font-size:12px;font-weight:500}
+.vsep{width:1px;height:28px;background:var(--b1);flex-shrink:0}
+.sbadge{font-size:10px;font-weight:500;padding:3px 10px;border-radius:10px}
+.sbadge.ok{background:var(--sbg);color:var(--stx)}
+.sbadge.draft{background:var(--wbg);color:var(--wtx)}
+.sbadge.tbd{background:var(--bg3);color:var(--t2)}
+.hist-btn{display:flex;align-items:center;gap:4px;font-size:11px;padding:3px 10px;border-radius:var(--r);border:0.5px solid var(--b2);cursor:pointer;background:none;color:var(--t2)}
+.hist-btn:hover{background:var(--bg2)}
+.add-btn{display:flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;padding:5px 14px;border-radius:var(--r);border:none;cursor:pointer;background:var(--blue);color:#fff;font-weight:500}
+.add-btn:hover{background:#2a7ac8}
+/* ── 変更履歴パネル */
+.histpanel{display:none;border:0.5px solid var(--b1);border-top:none;background:var(--bg2);padding:10px 16px}
+.histpanel.on{display:block}
+.hist-empty{font-size:11px;color:var(--t2);padding:6px 0}
+.hrow{display:flex;align-items:flex-start;gap:10px;padding:5px 0;border-bottom:0.5px solid var(--b1);font-size:11px}
+.hrow:last-child{border-bottom:none}
+.hdt{color:var(--t2);flex-shrink:0;min-width:82px}
+.husr{color:var(--adm);font-weight:500;flex-shrink:0;min-width:72px}
+.hop{flex:1;color:var(--t1)}
+/* ── ルール一覧テーブル */
+.tblwrap{border:0.5px solid var(--b1);border-top:none;border-radius:0 0 var(--rl) var(--rl);overflow:hidden;background:var(--bg)}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--bg2);font-size:10px;font-weight:500;color:var(--t2);padding:5px 10px;text-align:left;border-bottom:0.5px solid var(--b1);white-space:nowrap}
+td{padding:7px 10px;font-size:12px;border-bottom:0.5px solid var(--b1);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf9}
+.cat-sep td{background:var(--bg2)!important;font-size:9px;font-weight:500;color:var(--t2);padding:3px 10px;border-bottom:0.5px solid var(--b1)}
+/* badges */
+.badge{font-size:9px;font-weight:500;padding:1px 5px;border-radius:3px;white-space:nowrap}
+.b-yoko{background:var(--ibg);color:var(--itx)}
+.b-always{background:var(--bg3);color:var(--t2)}
+.b-cond{background:#f0eafd;color:#6130b0}
+.b-auto{background:var(--sbg);color:var(--stx)}
+/* condition chips */
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.chip{font-size:9px;padding:1px 6px;border-radius:3px;background:#f0eafd;color:#6130b0;border:0.5px solid rgba(97,48,176,0.2)}
+/* toggle */
+.tgl{width:28px;height:16px;border-radius:8px;border:none;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;padding:0}
+.tgl{background:var(--bg3)}
+.tgl::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;background:#fff;border-radius:6px;transition:left 0.18s;box-shadow:0 1px 2px rgba(0,0,0,0.2)}
+.tgl.on{background:var(--green)}
+.tgl.on::after{left:14px}
+/* action buttons */
+.ab{font-size:10px;padding:2px 7px;border-radius:3px;border:0.5px solid var(--b2);cursor:pointer;background:none;color:var(--t2);display:inline-flex;align-items:center;gap:3px}
+.ab:hover{background:var(--bg2)}
+.ab.del{color:var(--dtx);border-color:rgba(162,45,45,0.25)}
+.ab.del:hover{background:var(--dbg)}
+/* note truncation */
+.note{font-size:10px;color:var(--t2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ── 編集モーダル */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.52);z-index:100;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.mbg.on{display:flex}
+.modal{background:var(--bg);border-radius:var(--rl);max-width:700px;width:100%;padding:20px 24px;margin-bottom:40px;box-shadow:0 8px 32px rgba(0,0,0,0.18)}
+.modal-title{font-size:14px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:8px;border-bottom:0.5px solid var(--b1);padding-bottom:10px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.f1{margin-bottom:10px}
+.lb{font-size:10px;color:var(--t2);margin-bottom:3px;font-weight:500}
+.req{color:var(--dtx)}
+/* radio group */
+.rg{display:flex;gap:8px;margin-top:4px}
+.rb{display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:4px 10px;border-radius:var(--r);border:0.5px solid var(--b2)}
+.rb.on{border-color:var(--blue);background:var(--ibg);color:var(--itx)}
+/* condition builder */
+.cbldr{border:0.5px solid rgba(97,48,176,0.25);border-radius:var(--r);padding:10px 12px;background:#faf8ff;margin-top:8px}
+.cbldr-title{font-size:10px;font-weight:500;color:#6130b0;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.cbldr-hint{font-size:9px;color:var(--t2);margin-top:4px}
+.condrow{display:flex;align-items:center;gap:5px;margin-bottom:5px;flex-wrap:nowrap}
+.and-tag{font-size:9px;font-weight:500;padding:2px 5px;background:#f0eafd;color:#6130b0;border-radius:3px;flex-shrink:0;width:30px;text-align:center}
+.condrow select{font-size:11px;padding:3px 5px}
+.csel-sec{width:65px;flex-shrink:0}
+.csel-field{flex:1;min-width:100px}
+.csel-op{width:52px;flex-shrink:0}
+.cinput-val{flex:1;min-width:80px;font-size:11px;padding:3px 5px}
+.del-cond{font-size:10px;padding:2px 5px;border:0.5px solid rgba(162,45,45,0.3);border-radius:3px;cursor:pointer;background:none;color:var(--dtx);flex-shrink:0}
+.del-cond:hover{background:var(--dbg)}
+.add-cond{font-size:11px;padding:3px 9px;border:0.5px dashed #9b79d4;border-radius:3px;cursor:pointer;background:none;color:#6130b0;display:inline-flex;align-items:center;gap:4px;margin-top:5px}
+.add-cond:hover{background:#f0eafd}
+/* modal footer */
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:0.5px solid var(--b1)}
+.mbtn{padding:5px 14px;border-radius:var(--r);font-size:12px;cursor:pointer;border:0.5px solid var(--b2);background:none;color:var(--t2)}
+.mbtn:hover{background:var(--bg2)}
+.mbtn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.mbtn.pri:hover{background:#2a7ac8}
+/* empty state */
+.empty{padding:32px;text-align:center;font-size:12px;color:var(--t2);line-height:2}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A5 — 必要書類ルールマスタ管理プロトタイプ（管理者画面 / 条件ビルダー / バージョン管理 / 変更履歴）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <span>書類ルールマスタ管理（管理者）</span>
+  <span style="margin-left:auto">
+    <a href="A6_書類回収管理_案件別_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-files" style="font-size:12px"></i> 書類回収管理へ</a>
+  </span>
+</div>
+
+<!-- 管理者ヘッダ（案件画面と視覚的に区別） -->
+<div class="adh">
+  <i class="ti ti-settings"></i>
+  <span class="adh-title">書類ルールマスタ管理</span>
+  <span class="adh-sep">|</span>
+  <span class="adh-sub">管理者: 山本（システム管理者）</span>
+  <span class="adh-sep">|</span>
+  <span class="adh-sub">テナント全体</span>
+  <span class="adh-badge" style="margin-left:auto"><i class="ti ti-shield-lock" style="font-size:10px"></i> 管理者専用</span>
+</div>
+
+<!-- 管轄タブ -->
+<div class="tabbar" id="tabbar"></div>
+
+<!-- バージョン情報バー -->
+<div class="verbar" id="verbar"></div>
+
+<!-- 変更履歴パネル（折りたたみ） -->
+<div class="histpanel" id="histpanel"></div>
+
+<!-- ルール一覧テーブル -->
+<div class="tblwrap">
+  <table id="ruletbl">
+    <thead>
+      <tr>
+        <th style="width:34px">有効</th>
+        <th>書類名 / 条件</th>
+        <th style="width:82px">カテゴリ</th>
+        <th style="width:72px">必須区分</th>
+        <th style="width:100px">様式・提出部数</th>
+        <th style="width:60px">固有</th>
+        <th style="width:80px">操作</th>
+      </tr>
+    </thead>
+    <tbody id="ruletbody"></tbody>
+  </table>
+</div>
+
+</div>
+
+<!-- 書類ルール追加/編集モーダル -->
+<div class="mbg" id="mbg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">
+      <i class="ti ti-file-plus" style="color:var(--blue)"></i>
+      <span id="modal-title-txt">書類ルールを追加</span>
+    </div>
+
+    <div class="fg">
+      <div class="f1" style="grid-column:1/-1">
+        <div class="lb">書類名 <span class="req">*</span></div>
+        <input type="text" id="e-label" placeholder="例: 給与明細（直近3ヶ月分）" style="width:100%">
+      </div>
+    </div>
+    <div class="fg">
+      <div class="f1">
+        <div class="lb">カテゴリ <span class="req">*</span></div>
+        <select id="e-cat" style="width:100%">
+          <option>全件必須</option>
+          <option>預貯金口座</option>
+          <option>収入証明</option>
+          <option>不動産</option>
+          <option>生命保険</option>
+          <option>退職金</option>
+          <option>配偶者</option>
+          <option>横浜固有</option>
+          <option>その他</option>
+        </select>
+      </div>
+      <div class="f1">
+        <div class="lb">有効日</div>
+        <input type="date" id="e-effdate" style="width:100%">
+      </div>
+    </div>
+
+    <!-- 必須区分 -->
+    <div class="f1">
+      <div class="lb">必須区分 <span class="req">*</span></div>
+      <div class="rg">
+        <div class="rb on" id="rb-always" onclick="setMandType('always')"><i class="ti ti-check" style="font-size:11px"></i> 常時必須</div>
+        <div class="rb" id="rb-cond" onclick="setMandType('cond')"><i class="ti ti-filter" style="font-size:11px"></i> 条件付き</div>
+      </div>
+    </div>
+
+    <!-- 条件ビルダー（条件付きのみ表示） -->
+    <div id="cbuilder-wrap" style="display:none">
+      <div class="cbldr">
+        <div class="cbldr-title"><i class="ti ti-code" style="font-size:11px"></i> 条件ビルダー（AND 条件で絞り込み）</div>
+        <div id="condrows"></div>
+        <button class="add-cond" onclick="addCond()"><i class="ti ti-plus" style="font-size:10px"></i> 条件を追加 (AND)</button>
+        <div class="cbldr-hint">例: §5 不動産 = 保有　の場合に本書類を必要とする</div>
+      </div>
+    </div>
+
+    <div class="fg3" style="margin-top:10px">
+      <div class="f1">
+        <div class="lb">様式名</div>
+        <input type="text" id="e-format" placeholder="例: 横浜地裁専用様式" style="width:100%">
+      </div>
+      <div class="f1">
+        <div class="lb">提出部数</div>
+        <input type="number" id="e-copies" value="1" min="1" max="10" style="width:100%">
+      </div>
+      <div class="f1">
+        <div class="lb">管轄固有</div>
+        <div style="display:flex;align-items:center;gap:8px;padding-top:6px">
+          <button class="tgl" id="e-tgl-jurispec" onclick="toggleEditJuriSpec()"></button>
+          <span id="e-jurispec-lbl" style="font-size:11px;color:var(--t2)">いいえ</span>
+        </div>
+      </div>
+    </div>
+    <div class="f1">
+      <div class="lb">備考</div>
+      <textarea id="e-note" placeholder="横浜支店固有の注記など" style="width:100%;min-height:50px"></textarea>
+    </div>
+
+    <div class="mfoot">
+      <button class="mbtn" onclick="closeModal()"><i class="ti ti-x"></i> キャンセル</button>
+      <button class="mbtn pri" onclick="saveRule()"><i class="ti ti-device-floppy"></i> 保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── データ定義 */
+const SECITEMS = {
+  '§1': ['配偶者有無', '同居家族', '世帯人数（人）'],
+  '§3': ['就労形態', '月収（概算・万円）', '年収（概算・万円）'],
+  '§5': ['不動産', '自動車', '生命保険', '退職金見込み', '株式・投資', 'ゴルフ・レジャー会員権'],
+  '§6': ['負債総額（概算・万円）', '過払金有無'],
+};
+const SECS = Object.keys(SECITEMS);
+const OPS = ['=', '≠', '≥', '≤', '>', '<', 'を含む'];
+
+const JURIMETA = {
+  tokyo: {
+    label:'東京支店', court:'東京地裁',
+    ver:'0.1-draft', effDate:'', status:'draft', lastUpdater:'—',
+    history:[]
+  },
+  yoko: {
+    label:'横浜支店', court:'横浜地裁',
+    ver:'1.2', effDate:'2026-04-01', status:'confirmed', lastUpdater:'管理者B',
+    history:[
+      {dt:'2026-04-01', user:'管理者B', op:'「不動産所在地図」を必要書類として追加（横浜固有・§5 不動産=保有のとき）'},
+      {dt:'2025-10-15', user:'管理者A', op:'「預金通帳」提出期間を 1年分 → 2年分 に変更（横浜支店書記官室の要求）'},
+      {dt:'2025-04-01', user:'管理者A', op:'v1.0 初版作成：全件必須 5件・条件付き 9件 計 14件'},
+    ]
+  },
+  fuku: {
+    label:'博多支店', court:'福岡地裁',
+    ver:'0.1-draft', effDate:'', status:'tbd', lastUpdater:'—',
+    history:[]
+  },
+};
+
+// id, label, cat, mandType('always'|'cond'), conditions:[{sec,field,op,val}],
+// format, copies, juriSpec, note, enabled
+let RULES = {
+  tokyo: [],
+  yoko: [
+    {id:'y01', label:'申立書・陳述書',               cat:'全件必須',   mandType:'always', conditions:[], format:'自動生成',          copies:1, juriSpec:false, note:'AI補助→資格者確認後に自動生成', enabled:true},
+    {id:'y02', label:'本人確認書類（運転免許証等）',   cat:'全件必須',   mandType:'always', conditions:[], format:'',                copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y03', label:'住民票（世帯全員・3ヶ月以内）', cat:'全件必須',   mandType:'always', conditions:[], format:'',                copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y04', label:'預金通帳（全口座・全ページ）',  cat:'預貯金口座', mandType:'always', conditions:[], format:'全口座・全ページ', copies:1, juriSpec:true,  note:'横浜支店：直近2年分（全国標準は1年分）', enabled:true},
+    {id:'y05', label:'給与明細（直近3ヶ月分）',       cat:'収入証明',   mandType:'cond',
+      conditions:[{sec:'§3',field:'就労形態',op:'=',val:'給与所得者'}],
+      format:'', copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y06', label:'源泉徴収票（直近2年分）',       cat:'収入証明',   mandType:'cond',
+      conditions:[{sec:'§3',field:'就労形態',op:'=',val:'給与所得者'}],
+      format:'', copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y07', label:'確定申告書（直近2年分）',       cat:'収入証明',   mandType:'cond',
+      conditions:[{sec:'§3',field:'就労形態',op:'=',val:'自営業者'}],
+      format:'', copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y08', label:'退職金支給可能証明書',          cat:'退職金',     mandType:'cond',
+      conditions:[{sec:'§5',field:'退職金見込み',op:'=',val:'保有'}],
+      format:'', copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y09', label:'固定資産評価証明書',            cat:'不動産',     mandType:'cond',
+      conditions:[{sec:'§5',field:'不動産',op:'=',val:'保有'}],
+      format:'', copies:2, juriSpec:false, note:'', enabled:true},
+    {id:'y10', label:'登記事項証明書（全部事項）',    cat:'不動産',     mandType:'cond',
+      conditions:[{sec:'§5',field:'不動産',op:'=',val:'保有'}],
+      format:'全部事項証明書', copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y11', label:'解約返戻金証明書',              cat:'生命保険',   mandType:'cond',
+      conditions:[{sec:'§5',field:'生命保険',op:'=',val:'保有'}],
+      format:'', copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y12', label:'配偶者の収入証明書（源泉徴収票等）', cat:'配偶者', mandType:'cond',
+      conditions:[{sec:'§1',field:'配偶者有無',op:'=',val:'あり'}],
+      format:'', copies:1, juriSpec:false, note:'', enabled:true},
+    {id:'y13', label:'債権者一覧表',                  cat:'横浜固有',   mandType:'always', conditions:[], format:'横浜地裁専用様式', copies:2, juriSpec:true,  note:'横浜地裁専用様式を使用（全国共通様式は不可）', enabled:true},
+    {id:'y14', label:'不動産所在地図',                cat:'横浜固有',   mandType:'cond',
+      conditions:[{sec:'§5',field:'不動産',op:'=',val:'保有'}],
+      format:'', copies:1, juriSpec:true, note:'Googleマップ印刷等可（担当書記官に様式確認）', enabled:true},
+  ],
+  fuku: [],
+};
+
+/* ── 状態変数 */
+let CJ = 'yoko'; // current jurisdiction
+let HOPEN = false; // history panel open
+let EMODE = 'add'; // 'add'|'edit'
+let EID   = null;
+let ECONDS = [{sec:'§3', field:'就労形態', op:'=', val:''}]; // edit state for conditions
+let EJURISPEC = false; // edit state for juriSpec toggle
+
+/* ── タブ描画 */
+function renderTabs(){
+  const tabs = [
+    {k:'tokyo', label:'東京支店'},
+    {k:'yoko',  label:'横浜支店'},
+    {k:'fuku',  label:'博多支店'},
+  ];
+  document.getElementById('tabbar').innerHTML = tabs.map(t=>{
+    const meta = JURIMETA[t.k];
+    const cnt  = RULES[t.k].length;
+    const sbcls= meta.status==='confirmed'?'ok':meta.status==='draft'?'draft':'tbd';
+    return `<button class="tab${CJ===t.k?' on':''}" onclick="switchJuri('${t.k}')">
+      ${t.label}
+      <span class="tab-ver">v${meta.ver}　${cnt}件</span>
+    </button>`;
+  }).join('');
+}
+
+/* ── バージョン情報バー */
+function renderVerbar(){
+  const m = JURIMETA[CJ];
+  const sbcls = m.status==='confirmed'?'ok':m.status==='draft'?'draft':'tbd';
+  const sblbl = m.status==='confirmed'?'確定':m.status==='draft'?'ドラフト':'未調査(TBD)';
+  document.getElementById('verbar').innerHTML = `
+    <div class="vi"><div class="vi-l">バージョン</div><div class="vi-v">${m.ver}</div></div>
+    <div class="vsep"></div>
+    <div class="vi"><div class="vi-l">有効日</div><div class="vi-v">${m.effDate||'—'}</div></div>
+    <div class="vsep"></div>
+    <div class="vi"><div class="vi-l">状態</div><div class="vi-v"><span class="sbadge ${sbcls}">${sblbl}</span></div></div>
+    <div class="vsep"></div>
+    <div class="vi"><div class="vi-l">最終更新者</div><div class="vi-v">${m.lastUpdater||'—'}</div></div>
+    <div class="vsep"></div>
+    <button class="hist-btn" onclick="toggleHist()"><i class="ti ti-history" style="font-size:12px"></i> 変更履歴 ${m.history.length>0?`(${m.history.length}件)`:''} ${HOPEN?'▲':'▼'}</button>
+    <button class="add-btn" onclick="openAdd()"><i class="ti ti-plus" style="font-size:13px"></i> 書類ルールを追加</button>
+  `;
+}
+
+/* ── 変更履歴パネル */
+function renderHist(){
+  const m = JURIMETA[CJ];
+  const el = document.getElementById('histpanel');
+  el.className = 'histpanel'+(HOPEN?' on':'');
+  el.innerHTML = m.history.length===0
+    ? `<div class="hist-empty"><i class="ti ti-info-circle"></i> 変更履歴なし（${m.label}はルール未登録）</div>`
+    : m.history.map(h=>`<div class="hrow">
+        <span class="hdt">${h.dt}</span>
+        <span class="husr">${h.user}</span>
+        <span class="hop">${h.op}</span>
+      </div>`).join('');
+}
+
+/* ── ルール一覧テーブル */
+function renderTable(){
+  const rules = RULES[CJ];
+  const tbody = document.getElementById('ruletbody');
+  if(rules.length===0){
+    tbody.innerHTML=`<tr><td colspan="7" class="empty">
+      <i class="ti ti-circle-dashed" style="font-size:24px;color:var(--bg3)"></i><br>
+      この管轄のルールはまだ登録されていません<br>
+      <span style="font-size:11px">「書類ルールを追加」ボタンから登録してください</span>
+    </td></tr>`;
+    return;
+  }
+  // Group by category
+  const grouped={};
+  rules.forEach(r=>{ if(!grouped[r.cat]) grouped[r.cat]=[]; grouped[r.cat].push(r); });
+  let html='';
+  Object.keys(grouped).forEach(cat=>{
+    html+=`<tr class="cat-sep"><td colspan="7"><i class="ti ti-folder" style="font-size:10px"></i> ${cat}</td></tr>`;
+    grouped[cat].forEach(r=>{
+      const conds = r.conditions||[];
+      const condHtml = conds.length>0
+        ? `<div class="chips">${conds.map(c=>`<span class="chip">${c.sec} ${c.field} ${c.op} ${c.val}</span>`).join('<span style="font-size:9px;color:var(--t2);align-self:center">AND</span>')}</div>`
+        : '';
+      const mbadge = r.mandType==='always'
+        ? `<span class="badge b-always">常時必須</span>`
+        : `<span class="badge b-cond">条件付き</span>`;
+      const ybadge = r.juriSpec ? `<span class="badge b-yoko">固有</span>` : `<span style="font-size:11px;color:var(--t2)">—</span>`;
+      const fmtTxt = r.format ? `${r.format}<span style="color:var(--t2);margin-left:4px">${r.copies}部</span>` : `${r.copies}部`;
+      html+=`<tr id="tr-${r.id}" style="${!r.enabled?'opacity:0.45':''}">
+        <td><button class="tgl${r.enabled?' on':''}" onclick="toggleEnabled('${r.id}')"></button></td>
+        <td>
+          <div style="font-weight:500">${r.label}</div>
+          ${condHtml}
+          ${r.note?`<div class="note" title="${r.note}"><i class="ti ti-info-circle" style="font-size:9px;color:var(--itx)"></i> ${r.note}</div>`:''}
+        </td>
+        <td><span style="font-size:11px;color:var(--t2)">${r.cat}</span></td>
+        <td>${mbadge}</td>
+        <td><span style="font-size:11px">${fmtTxt}</span></td>
+        <td>${ybadge}</td>
+        <td>
+          <button class="ab" onclick="openEdit('${r.id}')"><i class="ti ti-edit" style="font-size:10px"></i> 編集</button>
+          <button class="ab del" onclick="deleteRule('${r.id}')" style="margin-top:3px"><i class="ti ti-trash" style="font-size:10px"></i> 削除</button>
+        </td>
+      </tr>`;
+    });
+  });
+  tbody.innerHTML=html;
+}
+
+function render(){
+  renderTabs();
+  renderVerbar();
+  renderHist();
+  renderTable();
+}
+
+function switchJuri(j){ CJ=j; HOPEN=false; render(); }
+function toggleHist(){ HOPEN=!HOPEN; renderVerbar(); renderHist(); }
+
+/* ── 条件ビルダー */
+function renderBuilder(){
+  const cont = document.getElementById('condrows');
+  cont.innerHTML = ECONDS.map((c, i)=>{
+    const secOpts = SECS.map(s=>`<option${c.sec===s?' selected':''}>${s}</option>`).join('');
+    const fields  = SECITEMS[c.sec]||SECITEMS['§3'];
+    const fldOpts = fields.map(f=>`<option${c.field===f?' selected':''}>${f}</option>`).join('');
+    const opOpts  = OPS.map(o=>`<option${c.op===o?' selected':''}>${o}</option>`).join('');
+    const andTag  = i>0 ? `<span class="and-tag">AND</span>` : `<span class="and-tag" style="background:var(--bg2);color:var(--t2)">IF</span>`;
+    return `<div class="condrow">
+      ${andTag}
+      <select class="csel-sec" onchange="updSec(${i},this.value)">${secOpts}</select>
+      <select class="csel-field" id="cf-${i}" onchange="updField(${i},this.value)">${fldOpts}</select>
+      <select class="csel-op" onchange="updOp(${i},this.value)">${opOpts}</select>
+      <input class="cinput-val" type="text" value="${c.val||''}" placeholder="値を入力" onchange="updVal(${i},this.value)">
+      ${i>0?`<button class="del-cond" onclick="delCond(${i})">×</button>`:'<span style="width:26px"></span>'}
+    </div>`;
+  }).join('');
+}
+
+function updSec(i, v){   ECONDS[i].sec=v; ECONDS[i].field=SECITEMS[v][0]; renderBuilder(); }
+function updField(i, v){ ECONDS[i].field=v; }
+function updOp(i, v){    ECONDS[i].op=v; }
+function updVal(i, v){   ECONDS[i].val=v; }
+function addCond(){      ECONDS.push({sec:'§3',field:'就労形態',op:'=',val:''}); renderBuilder(); }
+function delCond(i){     ECONDS.splice(i,1); renderBuilder(); }
+
+/* ── 必須区分ラジオ */
+function setMandType(t){
+  document.getElementById('rb-always').className='rb'+(t==='always'?' on':'');
+  document.getElementById('rb-cond').className='rb'+(t==='cond'?' on':'');
+  document.getElementById('cbuilder-wrap').style.display = t==='cond' ? 'block' : 'none';
+}
+function getMandType(){
+  return document.getElementById('rb-cond').classList.contains('on') ? 'cond' : 'always';
+}
+
+/* ── 管轄固有トグル（編集フォーム内） */
+function toggleEditJuriSpec(){
+  EJURISPEC=!EJURISPEC;
+  const btn = document.getElementById('e-tgl-jurispec');
+  const lbl = document.getElementById('e-jurispec-lbl');
+  btn.className='tgl'+(EJURISPEC?' on':'');
+  lbl.textContent = EJURISPEC ? 'はい（この管轄専用）' : 'いいえ';
+}
+function setJuriSpecUI(v){
+  EJURISPEC=!!v;
+  const btn = document.getElementById('e-tgl-jurispec');
+  const lbl = document.getElementById('e-jurispec-lbl');
+  btn.className='tgl'+(EJURISPEC?' on':'');
+  lbl.textContent = EJURISPEC ? 'はい（この管轄専用）' : 'いいえ';
+}
+
+/* ── モーダル開閉 */
+function openAdd(){
+  EMODE='add'; EID=null;
+  ECONDS=[{sec:'§3', field:'就労形態', op:'=', val:''}];
+  document.getElementById('modal-title-txt').textContent='書類ルールを追加';
+  document.getElementById('e-label').value='';
+  document.getElementById('e-cat').value='全件必須';
+  document.getElementById('e-effdate').value='';
+  document.getElementById('e-format').value='';
+  document.getElementById('e-copies').value=1;
+  document.getElementById('e-note').value='';
+  setMandType('always');
+  setJuriSpecUI(false);
+  renderBuilder();
+  document.getElementById('mbg').classList.add('on');
+}
+
+function openEdit(id){
+  const rule = RULES[CJ].find(r=>r.id===id);
+  if(!rule) return;
+  EMODE='edit'; EID=id;
+  ECONDS = rule.conditions.length>0
+    ? JSON.parse(JSON.stringify(rule.conditions))
+    : [{sec:'§3', field:'就労形態', op:'=', val:''}];
+  document.getElementById('modal-title-txt').textContent='書類ルールを編集';
+  document.getElementById('e-label').value=rule.label;
+  document.getElementById('e-cat').value=rule.cat;
+  document.getElementById('e-effdate').value='';
+  document.getElementById('e-format').value=rule.format||'';
+  document.getElementById('e-copies').value=rule.copies||1;
+  document.getElementById('e-note').value=rule.note||'';
+  setMandType(rule.mandType);
+  setJuriSpecUI(rule.juriSpec);
+  renderBuilder();
+  document.getElementById('mbg').classList.add('on');
+}
+
+function closeModal(){ document.getElementById('mbg').classList.remove('on'); }
+
+/* ── 保存 */
+function saveRule(){
+  const label = document.getElementById('e-label').value.trim();
+  if(!label){ alert('書類名を入力してください'); return; }
+  const mandType = getMandType();
+  // collect latest condition values from DOM before saving
+  ECONDS.forEach((c, i)=>{
+    const fld = document.getElementById(`cf-${i}`);
+    if(fld) c.field = fld.value;
+  });
+  const rule = {
+    id:       EMODE==='add' ? CJ[0]+'_'+Date.now() : EID,
+    label,
+    cat:      document.getElementById('e-cat').value,
+    mandType,
+    conditions: mandType==='cond' ? JSON.parse(JSON.stringify(ECONDS)) : [],
+    format:   document.getElementById('e-format').value.trim(),
+    copies:   parseInt(document.getElementById('e-copies').value)||1,
+    juriSpec: EJURISPEC,
+    note:     document.getElementById('e-note').value.trim(),
+    enabled:  true,
+  };
+  const m = JURIMETA[CJ];
+  if(EMODE==='add'){
+    RULES[CJ].push(rule);
+    m.history.unshift({dt:new Date().toISOString().slice(0,10), user:'管理者（あなた）', op:`「${rule.label}」を追加（${mandType==='always'?'常時必須':'条件付き'}）`});
+  } else {
+    const idx = RULES[CJ].findIndex(r=>r.id===EID);
+    if(idx>=0){
+      const old = RULES[CJ][idx];
+      m.history.unshift({dt:new Date().toISOString().slice(0,10), user:'管理者（あなた）', op:`「${old.label}」を編集（${label}に更新）`});
+      RULES[CJ][idx]=rule;
+    }
+  }
+  closeModal();
+  render();
+}
+
+/* ── 有効/無効トグル */
+function toggleEnabled(id){
+  const r = RULES[CJ].find(r=>r.id===id);
+  if(!r) return;
+  r.enabled=!r.enabled;
+  const m = JURIMETA[CJ];
+  m.history.unshift({dt:new Date().toISOString().slice(0,10), user:'管理者（あなた）', op:`「${r.label}」を${r.enabled?'有効':'無効'}に変更`});
+  render();
+}
+
+/* ── 削除 */
+function deleteRule(id){
+  const r = RULES[CJ].find(r=>r.id===id);
+  if(!r) return;
+  if(!confirm(`「${r.label}」を削除しますか？`)) return;
+  const m = JURIMETA[CJ];
+  m.history.unshift({dt:new Date().toISOString().slice(0,10), user:'管理者（あなた）', op:`「${r.label}」を削除`});
+  RULES[CJ] = RULES[CJ].filter(r=>r.id!==id);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

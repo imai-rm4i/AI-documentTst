@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A7 — §1 本人・世帯 詳細フォーム プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --b1:rgba(0,0,0,0.12);--b2:rgba(0,0,0,0.22);
+  --t1:#1a1a18;--t2:#5c5c58;
+  --ibg:#e6f1fb;--itx:#185fa5;
+  --wbg:#faeeda;--wtx:#854f0b;
+  --sbg:#eaf3de;--stx:#3b6d11;
+  --dbg:#fcebeb;--dtx:#a32d2d;
+  --blue:#378ADD;--green:#639922;
+  --r:8px;--rl:12px
+}
+input,select,textarea{border:0.5px solid var(--b2);border-radius:var(--r);padding:5px 8px;background:var(--bg);color:var(--t1);font-family:inherit;font-size:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:40px}
+.w{max-width:980px;margin:0 auto}
+/* header */
+.mh{display:flex;align-items:center;gap:10px;padding:8px 16px;border:0.5px solid var(--b2);border-radius:var(--rl) var(--rl) 0 0;background:var(--bg)}
+.badge{font-size:9px;font-weight:500;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.ptb{display:flex;align-items:center;gap:8px;padding:8px 16px;border:0.5px solid var(--b1);border-top:none;background:var(--bg2);font-size:12px;color:var(--t2)}
+.ptb-title{font-size:13px;font-weight:500;color:var(--t1)}
+/* body */
+.bd{border:0.5px solid var(--b1);border-top:none;border-radius:0 0 var(--rl) var(--rl);background:var(--bg);padding:16px}
+.stitle{font-size:15px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.sdesc{font-size:11px;color:var(--t2);margin-bottom:16px}
+.sub{font-size:11px;font-weight:500;color:var(--t2);margin:18px 0 8px;padding-bottom:4px;border-bottom:0.5px solid var(--b1);display:flex;align-items:center;gap:5px}
+.sub:first-of-type{margin-top:0}
+.fl{margin-bottom:0}
+.lb{font-size:11px;color:var(--t2);margin-bottom:4px}
+.req{color:var(--dtx)}
+.hint{font-size:10px;color:var(--t2);margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+/* 確度フラグ segmented */
+.cf{display:inline-flex;border:0.5px solid var(--b2);border-radius:6px;overflow:hidden;margin-top:4px}
+.cf button{border:none;background:none;font-size:10px;padding:3px 9px;cursor:pointer;color:var(--t2);border-right:0.5px solid var(--b1)}
+.cf button:last-child{border-right:none}
+.cf button.on.c-ok{background:var(--sbg);color:var(--stx);font-weight:500}
+.cf button.on.c-est{background:var(--wbg);color:var(--wtx);font-weight:500}
+.cf button.on.c-chk{background:var(--dbg);color:var(--dtx);font-weight:500}
+.fieldcf{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+/* 約ボタン */
+.approx{font-size:10px;padding:2px 7px;border-radius:4px;border:0.5px solid var(--b2);background:none;color:var(--t2);cursor:pointer;margin-left:6px}
+.approx.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+/* radio group */
+.rg{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.rb{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:6px 14px;border-radius:var(--r);border:0.5px solid var(--b2)}
+.rb.on{border-color:var(--blue);background:var(--ibg);color:var(--itx);font-weight:500}
+/* reveal box */
+.reveal{display:none;border:0.5px solid var(--b1);border-radius:var(--r);padding:12px 14px;background:var(--bg2);margin-top:10px;margin-bottom:12px}
+.reveal.on{display:block}
+/* household cards */
+.hcard{border:0.5px solid var(--b1);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;background:var(--bg)}
+.hcard-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hcard-no{font-size:11px;font-weight:500;color:var(--t2);background:var(--bg3);border-radius:10px;padding:2px 9px}
+.del-btn{margin-left:auto;font-size:11px;padding:3px 9px;border:0.5px solid rgba(162,45,45,0.3);border-radius:var(--r);background:none;color:var(--dtx);cursor:pointer;display:flex;align-items:center;gap:3px}
+.del-btn:hover{background:var(--dbg)}
+.ar{font-size:12px;padding:7px 14px;border:0.5px dashed var(--b2);border-radius:var(--r);background:none;color:var(--itx);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.ar:hover{background:var(--ibg)}
+/* link hint (条件連動) */
+.linkhint{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:var(--itx);background:var(--ibg);border-radius:var(--r);padding:8px 11px;margin-top:8px;line-height:1.5}
+.linkhint i{margin-top:1px;flex-shrink:0}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:4px 0}
+.agecalc{font-size:11px;color:var(--itx);margin-top:4px;font-weight:500}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A7 — §1 本人・世帯 詳細フォームプロトタイプ（婚姻状況の展開・世帯構成の繰り返し・他セクションへの条件連動起点）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <code style="font-size:10px">BK-2026-0042</code>
+  <span>山田 太郎</span>
+  <span style="margin-left:auto;display:flex;gap:14px">
+    <a href="A1_画面シェル_プロトタイプ.html" style="color:#5c5c58;text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-chevron-left" style="font-size:12px"></i> §0 受付・同意</a>
+    <a href="A8_経緯_詳細フォーム_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px">§2 経緯 <i class="ti ti-chevron-right" style="font-size:12px"></i></a>
+  </span>
+</div>
+
+<!-- ヘッダ -->
+<div class="mh">
+  <code style="font-size:11px;color:var(--t2)">BK-2026-0042</code>
+  <span style="font-size:14px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--t2)">第1回面談</span>
+  <span class="badge" style="background:var(--ibg);color:var(--itx);font-size:11px"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--t2)"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+</div>
+<div class="ptb">
+  <i class="ti ti-home" style="font-size:13px"></i><span>BK-2026-0042</span>
+  <i class="ti ti-chevron-right" style="font-size:11px"></i>
+  <span class="ptb-title"><i class="ti ti-user" style="font-size:13px"></i> §1 本人・世帯</span>
+  <span style="margin-left:auto;font-size:10px;color:var(--t2)">この情報が §4家計・§8必要書類の条件連動の起点になります</span>
+</div>
+
+<div class="bd">
+  <p class="stitle"><i class="ti ti-user" style="color:var(--blue)"></i> §1 本人・世帯</p>
+  <p class="sdesc">申立人本人の基本情報と世帯構成。配偶者の有無・世帯人数は、家計収支の最低生活費算定や必要書類（配偶者の収入証明等）の判定に連動します。</p>
+
+  <!-- 本人基本情報 -->
+  <div class="sub"><i class="ti ti-id" style="font-size:12px"></i> 本人基本情報</div>
+  <div class="g2">
+    <div class="fl"><div class="lb">氏名（漢字）<span class="req">*</span></div><input type="text" value="山田 太郎" style="width:100%"></div>
+    <div class="fl"><div class="lb">氏名（フリガナ）<span class="req">*</span></div><input type="text" value="ヤマダ タロウ" style="width:100%"></div>
+  </div>
+  <div class="g3">
+    <div class="fl">
+      <div class="fieldcf"><div class="lb">生年月日 <span class="req">*</span></div></div>
+      <input type="date" value="1980-05-12" style="width:100%" onchange="calcAge(this)">
+      <div class="agecalc" id="age">満 46 歳</div>
+    </div>
+    <div class="fl"><div class="lb">性別</div>
+      <select style="width:100%"><option>男性</option><option>女性</option><option>回答しない</option></select>
+    </div>
+    <div class="fl"><div class="lb">国籍（外国籍の場合）</div><input type="text" placeholder="日本（既定）／不明可" style="width:100%"></div>
+  </div>
+
+  <!-- 住所 -->
+  <div class="sub"><i class="ti ti-map-pin" style="font-size:12px"></i> 住所・連絡先</div>
+  <div class="fl" style="margin-bottom:10px">
+    <div class="lb">住民票上の住所 <span class="req">*</span></div>
+    <input type="text" value="〒220-0011　神奈川県横浜市西区高島2-XX-XX　ハイツ横浜301" style="width:100%">
+    <div class="hint">申立書記載欄。住民票記載のとおり入力（不明なら「不明」）</div>
+  </div>
+  <label class="chk" style="margin-bottom:6px"><input type="checkbox" id="addrSame" checked onchange="toggleCurAddr()"> 現在の居所は住民票上の住所と同じ</label>
+  <div class="reveal" id="curAddrBox">
+    <div class="lb">現在の居所（住民票と異なる場合）<span class="req">*</span></div>
+    <input type="text" placeholder="〒000-0000　現在実際に住んでいる住所" style="width:100%">
+    <div class="hint">DV避難・転居後未届などで住民票と異なる場合に記入。送達先の判断に影響します</div>
+  </div>
+  <div class="g3">
+    <div class="fl"><div class="lb">電話番号（自宅）</div><input type="text" value="045-XXX-XXXX" placeholder="不明可" style="width:100%"></div>
+    <div class="fl"><div class="lb">携帯電話 <span class="req">*</span></div><input type="text" value="090-XXXX-XXXX" style="width:100%"></div>
+    <div class="fl"><div class="lb">メールアドレス（任意）</div><input type="text" placeholder="連絡用" style="width:100%"></div>
+  </div>
+
+  <!-- 住居形態 -->
+  <div class="sub"><i class="ti ti-home-2" style="font-size:12px"></i> 住居形態</div>
+  <div class="rg" id="houseType">
+    <div class="rb" onclick="setHouse('own',this)">持家</div>
+    <div class="rb on" onclick="setHouse('rent',this)">賃貸</div>
+    <div class="rb" onclick="setHouse('family',this)">家族と同居</div>
+    <div class="rb" onclick="setHouse('company',this)">社宅・寮</div>
+    <div class="rb" onclick="setHouse('other',this)">その他</div>
+  </div>
+  <div class="reveal on" id="rentBox">
+    <div class="g3">
+      <div class="fl"><div class="fieldcf"><div class="lb">家賃（月額）</div><button class="approx on" onclick="this.classList.toggle('on')">約</button></div><input type="text" value="約7.5万円" style="width:100%"></div>
+      <div class="fl"><div class="lb">名義人</div><select style="width:100%"><option>本人</option><option>配偶者</option><option>親族</option><option>その他</option></select></div>
+      <div class="fl"><div class="lb">敷金返還の見込み</div><select style="width:100%"><option>不明</option><option>あり</option><option>なし</option></select></div>
+    </div>
+    <div class="linkhint"><i class="ti ti-arrow-right"></i> 敷金返還請求権がある場合、§5資産（財産目録）に計上されます。</div>
+  </div>
+  <div class="reveal" id="ownBox">
+    <div class="linkhint"><i class="ti ti-arrow-right"></i> 持家の場合、§5資産で不動産（登記事項証明・固定資産評価証明）の入力が必要になり、§8で登記関連書類が必要書類に追加されます。</div>
+  </div>
+
+  <!-- 婚姻状況 -->
+  <div class="sub"><i class="ti ti-heart" style="font-size:12px"></i> 婚姻状況</div>
+  <div class="rg" id="marital">
+    <div class="rb" onclick="setMarital('single',this)">未婚</div>
+    <div class="rb on" onclick="setMarital('married',this)">既婚</div>
+    <div class="rb" onclick="setMarital('divorced',this)">離婚</div>
+    <div class="rb" onclick="setMarital('widowed',this)">死別</div>
+  </div>
+  <div class="reveal on" id="spouseBox">
+    <div class="sub" style="margin-top:0"><i class="ti ti-user-heart" style="font-size:12px"></i> 配偶者情報</div>
+    <div class="g3">
+      <div class="fl"><div class="lb">配偶者氏名</div><input type="text" placeholder="氏名（不明可）" style="width:100%"></div>
+      <div class="fl"><div class="lb">生年月日</div><input type="date" style="width:100%"></div>
+      <div class="fl"><div class="lb">職業</div><input type="text" placeholder="会社員 / パート / 無職 など" style="width:100%"></div>
+    </div>
+    <div class="g3">
+      <div class="fl"><div class="lb">収入の有無</div><select style="width:100%" id="spouseIncome" onchange="updSpouseLink()"><option value="yes">あり</option><option value="no">なし</option><option value="unknown">不明</option></select></div>
+      <div class="fl"><div class="lb">同居・別居</div><select style="width:100%"><option>同居</option><option>別居</option></select></div>
+      <div class="fl"><div class="lb">家計の同一性</div><select style="width:100%"><option>同一家計</option><option>別家計</option></select></div>
+    </div>
+    <div class="linkhint" id="spouseLink"><i class="ti ti-arrow-right"></i> 配偶者あり → §8必要書類に「配偶者の収入証明書（源泉徴収票等）」が追加されます（収入ありの場合）。</div>
+  </div>
+
+  <!-- 世帯構成 -->
+  <div class="sub"><i class="ti ti-users" style="font-size:12px"></i> 世帯構成（同居・扶養家族）　<span style="font-weight:normal;color:var(--t2)">世帯人数: <span id="hcount" style="color:var(--itx);font-weight:500">3</span> 人</span></div>
+  <div id="hcards"></div>
+  <button class="ar" onclick="addHouse()"><i class="ti ti-plus"></i> 世帯員を追加</button>
+  <div class="linkhint" style="margin-top:12px"><i class="ti ti-calculator"></i> 世帯人数は §4家計収支の「最低生活費（生活保護基準）」との対比に連動します。現在の世帯人数: <strong id="hcount2">3</strong> 人で算定。</div>
+
+</div>
+</div>
+
+<script>
+let HMEMBERS = [
+  {rel:'配偶者', name:'山田 花子', birth:'1983-08-20', job:'パート', income:'約8万円/月', live:'同居', dep:true},
+  {rel:'子',     name:'山田 一郎', birth:'2012-04-01', job:'小学生', income:'なし',       live:'同居', dep:true},
+];
+
+function calcAge(inp){
+  const b = new Date(inp.value);
+  if(isNaN(b)){document.getElementById('age').textContent='';return;}
+  const t = new Date('2026-06-22');
+  let a = t.getFullYear()-b.getFullYear();
+  if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;
+  document.getElementById('age').textContent='満 '+a+' 歳';
+}
+function toggleCurAddr(){
+  document.getElementById('curAddrBox').classList.toggle('on', !document.getElementById('addrSame').checked);
+}
+function setHouse(type, el){
+  document.querySelectorAll('#houseType .rb').forEach(r=>r.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('rentBox').classList.toggle('on', type==='rent');
+  document.getElementById('ownBox').classList.toggle('on', type==='own');
+}
+function setMarital(type, el){
+  document.querySelectorAll('#marital .rb').forEach(r=>r.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('spouseBox').classList.toggle('on', type==='married');
+  updHouseCount();
+}
+function updSpouseLink(){
+  const v = document.getElementById('spouseIncome').value;
+  const el = document.getElementById('spouseLink');
+  if(v==='yes'){ el.innerHTML='<i class="ti ti-arrow-right"></i> 配偶者に収入あり → §8必要書類に「配偶者の収入証明書（源泉徴収票等）」が<strong>追加されます</strong>。'; el.style.display='flex'; }
+  else if(v==='no'){ el.innerHTML='<i class="ti ti-info-circle"></i> 配偶者の収入なし → 収入証明は不要ですが、家計の同一性により家計収支に反映します。'; el.style.display='flex'; }
+  else { el.innerHTML='<i class="ti ti-alert-circle"></i> 収入「不明」→ 要確認フラグ。資格者確認時に再確認が必要です。'; el.style.display='flex'; }
+}
+function renderHouse(){
+  document.getElementById('hcards').innerHTML = HMEMBERS.map((m,i)=>`
+    <div class="hcard">
+      <div class="hcard-hd">
+        <span class="hcard-no">世帯員 ${i+1}</span>
+        <span style="font-size:12px;font-weight:500">${m.name||'（未入力）'}</span>
+        <span class="badge" style="background:var(--bg3);color:var(--t2)">${m.rel}</span>
+        <button class="del-btn" onclick="delHouse(${i})"><i class="ti ti-trash" style="font-size:11px"></i> 削除</button>
+      </div>
+      <div class="g4">
+        <div class="fl"><div class="lb">続柄</div>
+          <select style="width:100%" onchange="HMEMBERS[${i}].rel=this.value;renderHouse()">
+            ${['配偶者','子','親','兄弟姉妹','祖父母','孫','その他親族','同居人'].map(r=>`<option${m.rel===r?' selected':''}>${r}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fl"><div class="lb">氏名</div><input type="text" value="${m.name}" style="width:100%" onchange="HMEMBERS[${i}].name=this.value;renderHouse()"></div>
+        <div class="fl"><div class="lb">生年月日</div><input type="date" value="${m.birth}" style="width:100%"></div>
+        <div class="fl"><div class="lb">職業・学年</div><input type="text" value="${m.job}" style="width:100%"></div>
+      </div>
+      <div class="g3" style="margin-bottom:0">
+        <div class="fl"><div class="lb">収入（月額概算）</div><input type="text" value="${m.income}" placeholder="なし / 約XX万円 / 不明" style="width:100%"></div>
+        <div class="fl"><div class="lb">同居・別居</div>
+          <select style="width:100%" onchange="HMEMBERS[${i}].live=this.value;updHouseCount()">
+            <option${m.live==='同居'?' selected':''}>同居</option><option${m.live==='別居'?' selected':''}>別居</option>
+          </select>
+        </div>
+        <div class="fl"><div class="lb">扶養</div>
+          <label class="chk"><input type="checkbox" ${m.dep?'checked':''} onchange="HMEMBERS[${i}].dep=this.checked"> 申立人が扶養している</label>
+        </div>
+      </div>
+    </div>`).join('');
+  updHouseCount();
+}
+function updHouseCount(){
+  // 本人 + 同居世帯員（婚姻=既婚で配偶者が世帯カードに含まれる前提）
+  const live = HMEMBERS.filter(m=>m.live==='同居').length;
+  const total = 1 + live;
+  document.getElementById('hcount').textContent = total;
+  document.getElementById('hcount2').textContent = total;
+}
+function addHouse(){ HMEMBERS.push({rel:'子',name:'',birth:'',job:'',income:'なし',live:'同居',dep:true}); renderHouse(); }
+function delHouse(i){ HMEMBERS.splice(i,1); renderHouse(); }
+
+renderHouse();
+</script>
+</body>
+</html>

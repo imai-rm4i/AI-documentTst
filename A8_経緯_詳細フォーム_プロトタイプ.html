@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A8 — §2 経緯 詳細フォーム プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --b1:rgba(0,0,0,0.12);--b2:rgba(0,0,0,0.22);
+  --t1:#1a1a18;--t2:#5c5c58;
+  --ibg:#e6f1fb;--itx:#185fa5;
+  --wbg:#faeeda;--wtx:#854f0b;
+  --sbg:#eaf3de;--stx:#3b6d11;
+  --dbg:#fcebeb;--dtx:#a32d2d;
+  --aibg:#f3eefb;--aitx:#6b3fb5;--aibd:rgba(107,63,181,0.3);
+  --blue:#378ADD;--green:#639922;
+  --r:8px;--rl:12px
+}
+input,select,textarea{border:0.5px solid var(--b2);border-radius:var(--r);padding:5px 8px;background:var(--bg);color:var(--t1);font-family:inherit;font-size:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:40px}
+.w{max-width:980px;margin:0 auto}
+.mh{display:flex;align-items:center;gap:10px;padding:8px 16px;border:0.5px solid var(--b2);border-radius:var(--rl) var(--rl) 0 0;background:var(--bg)}
+.badge{font-size:9px;font-weight:500;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.ptb{display:flex;align-items:center;gap:8px;padding:8px 16px;border:0.5px solid var(--b1);border-top:none;background:var(--bg2);font-size:12px;color:var(--t2)}
+.ptb-title{font-size:13px;font-weight:500;color:var(--t1)}
+.bd{border:0.5px solid var(--b1);border-top:none;border-radius:0 0 var(--rl) var(--rl);background:var(--bg);padding:16px}
+.stitle{font-size:15px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.sdesc{font-size:11px;color:var(--t2);margin-bottom:16px}
+.sub{font-size:11px;font-weight:500;color:var(--t2);margin:20px 0 8px;padding-bottom:4px;border-bottom:0.5px solid var(--b1);display:flex;align-items:center;gap:5px}
+.lb{font-size:11px;color:var(--t2);margin-bottom:4px}
+.req{color:var(--dtx)}
+.hint{font-size:10px;color:var(--t2);margin-top:3px}
+/* 原因タグ */
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+.tag{font-size:12px;padding:6px 13px;border-radius:16px;border:0.5px solid var(--b2);background:none;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.1s}
+.tag:hover{background:var(--bg2)}
+.tag.on{background:var(--ibg);color:var(--itx);border-color:var(--blue);font-weight:500}
+.tag.warn.on{background:var(--dbg);color:var(--dtx);border-color:rgba(162,45,45,0.5)}
+/* timeline */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:'';position:absolute;left:8px;top:6px;bottom:18px;width:1.5px;background:var(--b1)}
+.tlcard{position:relative;margin-bottom:12px}
+.tldot{position:absolute;left:-26px;top:14px;width:12px;height:12px;border-radius:6px;background:var(--blue);border:2.5px solid var(--bg)}
+.tlinner{border:0.5px solid var(--b1);border-radius:var(--r);padding:12px 14px;background:var(--bg)}
+.tlhd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tlno{font-size:11px;font-weight:500;color:var(--t2);background:var(--bg3);border-radius:10px;padding:2px 9px}
+.del-btn{margin-left:auto;font-size:11px;padding:3px 9px;border:0.5px solid rgba(162,45,45,0.3);border-radius:var(--r);background:none;color:var(--dtx);cursor:pointer;display:flex;align-items:center;gap:3px}
+.del-btn:hover{background:var(--dbg)}
+.g-tl{display:grid;grid-template-columns:120px 1fr 130px;gap:10px;margin-bottom:8px}
+.ar{font-size:12px;padding:7px 14px;border:0.5px dashed var(--b2);border-radius:var(--r);background:none;color:var(--itx);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.ar:hover{background:var(--ibg)}
+.approx{font-size:10px;padding:2px 7px;border-radius:4px;border:0.5px solid var(--b2);background:none;color:var(--t2);cursor:pointer}
+.approx.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.fieldcf{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+/* AI下書きバナー */
+.aibanner{border:0.5px solid var(--aibd);background:var(--aibg);border-radius:var(--rl);padding:14px 16px;margin-top:18px}
+.aihd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.aihd-title{font-size:13px;font-weight:500;color:var(--aitx)}
+.ai-chip{font-size:9px;font-weight:500;padding:2px 8px;border-radius:10px;background:#fff;color:var(--aitx);border:0.5px solid var(--aibd);margin-left:auto}
+.gate-chip{font-size:9px;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--dbg);color:var(--dtx);border:0.5px solid rgba(162,45,45,0.3)}
+.aibox{background:var(--bg);border:0.5px solid var(--b1);border-radius:var(--r);padding:12px;font-size:12px;line-height:1.8;color:var(--t1);position:relative}
+.aibtn{font-size:11px;padding:5px 13px;border-radius:var(--r);border:0.5px solid var(--aibd);background:#fff;color:var(--aitx);cursor:pointer;display:inline-flex;align-items:center;gap:5px;margin-top:10px}
+.aibtn:hover{background:var(--aibg)}
+.grounding{background:#fff7e6;border-bottom:1.5px solid #f59e0b;cursor:help;padding:0 1px}
+.aifoot{font-size:10px;color:var(--aitx);margin-top:9px;display:flex;align-items:center;gap:5px;line-height:1.5}
+.linkhint{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:var(--itx);background:var(--ibg);border-radius:var(--r);padding:8px 11px;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A8 — §2 経緯（返済困難に至った経緯）詳細フォームプロトタイプ（原因タグ・時系列タイムライン・AI下書き接点／要資格者確認）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <code style="font-size:10px">BK-2026-0042</code>
+  <span>山田 太郎</span>
+  <span style="margin-left:auto;display:flex;gap:14px">
+    <a href="A7_本人世帯_詳細フォーム_プロトタイプ.html" style="color:#5c5c58;text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-chevron-left" style="font-size:12px"></i> §1 本人・世帯</a>
+    <a href="A2_収入資産_詳細フォーム_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px">§3 収入・職業 <i class="ti ti-chevron-right" style="font-size:12px"></i></a>
+  </span>
+</div>
+
+<div class="mh">
+  <code style="font-size:11px;color:var(--t2)">BK-2026-0042</code>
+  <span style="font-size:14px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--t2)">第1回面談</span>
+  <span class="badge" style="background:var(--ibg);color:var(--itx);font-size:11px"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--t2)"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+</div>
+<div class="ptb">
+  <i class="ti ti-home" style="font-size:13px"></i><span>BK-2026-0042</span>
+  <i class="ti ti-chevron-right" style="font-size:11px"></i>
+  <span class="ptb-title"><i class="ti ti-timeline" style="font-size:13px"></i> §2 経緯（返済困難に至った経緯）</span>
+  <span style="margin-left:auto;font-size:10px;color:var(--t2)">陳述書・報告書の素材になります</span>
+</div>
+
+<div class="bd">
+  <p class="stitle"><i class="ti ti-timeline" style="color:var(--blue)"></i> §2 返済困難に至った経緯</p>
+  <p class="sdesc">借入の発端から現在までの経緯を時系列で記録します。手続きの種別（自己破産・任意整理・個人再生等）はこの段階では未確定です。ここで入力した内容は陳述書・報告書のドラフト素材になります。日付・金額は概算可（「〜頃」「約」「不明」を許容）。</p>
+
+  <!-- 主たる原因タグ -->
+  <div class="sub"><i class="ti ti-tags" style="font-size:12px"></i> 主たる原因（複数選択可）</div>
+  <div class="tags" id="causeTags">
+    <button class="tag on" onclick="this.classList.toggle('on')">生活費の補填</button>
+    <button class="tag on" onclick="this.classList.toggle('on')">収入の減少</button>
+    <button class="tag" onclick="this.classList.toggle('on')">失業・転職</button>
+    <button class="tag" onclick="this.classList.toggle('on')">事業の失敗</button>
+    <button class="tag" onclick="this.classList.toggle('on')">医療費・病気</button>
+    <button class="tag" onclick="this.classList.toggle('on')">教育費</button>
+    <button class="tag" onclick="this.classList.toggle('on')">住宅ローン</button>
+    <button class="tag" onclick="this.classList.toggle('on')">保証債務の履行</button>
+    <button class="tag" onclick="this.classList.toggle('on')">他者の借金の肩代わり</button>
+    <button class="tag" onclick="this.classList.toggle('on')">離婚・養育費</button>
+    <button class="tag warn" onclick="this.classList.toggle('on')"><i class="ti ti-alert-triangle" style="font-size:11px"></i> ギャンブル・浪費</button>
+    <button class="tag warn" onclick="this.classList.toggle('on')"><i class="ti ti-alert-triangle" style="font-size:11px"></i> 投機（株・FX等）</button>
+  </div>
+  <div class="linkhint"><i class="ti ti-arrow-right"></i> <span style="color:var(--dtx)">⚠ のタグ（ギャンブル・浪費・投機）を選ぶと §7要注意行為（免責不許可事由）の確認が必要になります。資格者が免責への影響を判断します。</span></div>
+
+  <!-- 時系列タイムライン -->
+  <div class="sub" style="margin-top:22px"><i class="ti ti-list-details" style="font-size:12px"></i> 時系列の経緯</div>
+  <div class="tl" id="timeline"></div>
+  <button class="ar" onclick="addEvent()"><i class="ti ti-plus"></i> 出来事を追加</button>
+
+  <!-- 補足自由記述 -->
+  <div class="sub" style="margin-top:22px"><i class="ti ti-note" style="font-size:12px"></i> 補足・本人の説明（自由記述）</div>
+  <textarea style="width:100%;min-height:70px" placeholder="本人の言葉での説明。要約せず、聞き取った内容をそのまま記録（概算・不明表現も可）">当初は生活費の不足を補うため消費者金融から借入を始めた。2022年に勤務先の業績悪化で残業代が減り、返済のための借入を繰り返すようになった（自転車操業）。2024年に転職したが収入が戻らず、返済が困難になった。</textarea>
+
+  <!-- AI下書き接点 -->
+  <div class="aibanner">
+    <div class="aihd">
+      <i class="ti ti-sparkles" style="color:var(--aitx)"></i>
+      <span class="aihd-title">AI 陳述書ドラフト（返済困難に至った経緯）</span>
+      <span class="gate-chip"><i class="ti ti-lock" style="font-size:9px"></i> 要資格者確認 Gate1</span>
+      <span class="ai-chip">AI下書き</span>
+    </div>
+    <div class="aibox" id="aibox">
+      申立人は、<span class="grounding" title="出典: 原因タグ「生活費の補填」">生活費の不足を補う目的</span>で消費者金融からの借入を開始した。その後、<span class="grounding" title="出典: タイムライン 2022年・勤務先業績悪化">勤務先の業績悪化により収入が減少</span>し、既存の借入の返済に充てるための新たな借入を繰り返す状態に陥った。<span class="grounding" title="出典: 補足自由記述">2024年の転職後も収入は回復せず</span>、返済が困難となり、本件申立てに至ったものである。
+    </div>
+    <button class="aibtn" onclick="alert('実装フェーズ：入力内容からAIが陳述書ドラフトを再生成します')"><i class="ti ti-refresh"></i> 入力内容から再生成</button>
+    <button class="aibtn" onclick="alert('実装フェーズ：資格者確認画面へ送られ、資格者が編集・確定します')"><i class="ti ti-arrow-right"></i> 資格者確認へ送る</button>
+    <div class="aifoot"><i class="ti ti-info-circle" style="font-size:11px"></i> 黄色下線部は入力内容との対応（グラウンディング）。このドラフトは確定文書ではなく、資格者が内容を確認・編集して確定します。スタッフ画面に確定ボタンはありません。</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+let EVENTS = [
+  {date:'2020年頃',   approx:true,  event:'生活費補填のため消費者金融A社から借入開始', amount:'約30万円'},
+  {date:'2022年4月',  approx:false, event:'勤務先の業績悪化で残業代減少、返済のため借入増加', amount:'—'},
+  {date:'2023年頃',   approx:true,  event:'複数社からの借入で自転車操業状態に', amount:'約250万円'},
+  {date:'2024年9月',  approx:false, event:'転職するも収入回復せず返済困難に', amount:'—'},
+  {date:'2026年5月',  approx:false, event:'当事務所に相談、受任', amount:'—'},
+];
+
+function renderTL(){
+  document.getElementById('timeline').innerHTML = EVENTS.map((e,i)=>`
+    <div class="tlcard">
+      <div class="tldot" style="background:${i===EVENTS.length-1?'var(--green)':'var(--blue)'}"></div>
+      <div class="tlinner">
+        <div class="tlhd">
+          <span class="tlno">${i+1}</span>
+          <span style="font-size:12px;font-weight:500">${e.event||'（未入力）'}</span>
+          <button class="del-btn" onclick="delEvent(${i})"><i class="ti ti-trash" style="font-size:11px"></i> 削除</button>
+        </div>
+        <div class="g-tl">
+          <div>
+            <div class="fieldcf"><div class="lb">時期</div><button class="approx ${e.approx?'on':''}" onclick="EVENTS[${i}].approx=!EVENTS[${i}].approx;renderTL()">約</button></div>
+            <input type="text" value="${e.date}" placeholder="2023年頃 / 不明" style="width:100%" onchange="EVENTS[${i}].date=this.value">
+          </div>
+          <div>
+            <div class="lb">出来事</div>
+            <input type="text" value="${e.event}" style="width:100%" onchange="EVENTS[${i}].event=this.value;renderTL()">
+          </div>
+          <div>
+            <div class="lb">関連金額（概算可）</div>
+            <input type="text" value="${e.amount}" placeholder="約XX万円 / 不明 / —" style="width:100%" onchange="EVENTS[${i}].amount=this.value">
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function addEvent(){ EVENTS.push({date:'',approx:false,event:'',amount:''}); renderTL(); }
+function delEvent(i){ EVENTS.splice(i,1); renderTL(); }
+renderTL();
+</script>
+</body>
+</html>

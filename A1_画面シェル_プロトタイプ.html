@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A1 — 破産申立支援AI 画面シェル プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --border1:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);--border3:rgba(0,0,0,0.35);
+  --text1:#1a1a18;--text2:#5c5c58;--text3:#888780;
+  --info-bg:#e6f1fb;--info-txt:#185fa5;
+  --warn-bg:#faeeda;--warn-txt:#854f0b;
+  --succ-bg:#eaf3de;--succ-txt:#3b6d11;
+  --dang-bg:#fcebeb;--dang-txt:#a32d2d;
+  --blue:#378ADD;--green:#639922;--amber:#EF9F27;
+  --radius:8px;--radius-lg:12px
+}
+.fr{border:0.5px solid var(--border2);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);max-width:900px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:0.5px solid var(--border1);background:var(--bg)}
+.bd{display:grid;grid-template-columns:186px minmax(0,1fr) 210px;min-height:480px}
+.ln{border-right:0.5px solid var(--border1);background:var(--bg2);padding:6px 0}
+.ni{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;cursor:pointer;border-left:2px solid transparent}
+.ni:hover{background:var(--bg3)}
+.ni.on{background:var(--bg);border-left-color:var(--blue)}
+.ni.on .nt{color:var(--text1);font-weight:500}
+.nt{font-size:12px;color:var(--text2);flex:1}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dn{background:var(--border2)}.dp{background:var(--amber)}.df{background:var(--green)}
+.mc{padding:20px 24px;background:var(--bg);min-height:480px}
+.sec{display:none}.sec.on{display:block}
+.rp{border-left:0.5px solid var(--border1);background:var(--bg2);padding:12px}
+.ft{display:flex;align-items:center;gap:14px;padding:7px 16px;border-top:0.5px solid var(--border1);background:var(--bg2);font-size:11px;color:var(--text2)}
+.bg{padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500}
+.bdi{background:var(--info-bg);color:var(--info-txt)}
+.bdw{background:var(--warn-bg);color:var(--warn-txt)}
+.bds{background:var(--succ-bg);color:var(--succ-txt)}
+.bdd{background:var(--dang-bg);color:var(--dang-txt)}
+.fl{margin-bottom:12px}
+.lb{font-size:11px;color:var(--text2);margin-bottom:3px}
+.dr{display:flex;align-items:flex-start;gap:6px;padding:5px 0;border-bottom:0.5px solid var(--border1);font-size:11px}
+.ds{padding:1px 5px;border-radius:3px;font-size:10px;white-space:nowrap;flex-shrink:0}
+.cc{border:0.5px solid var(--border1);border-radius:var(--radius);padding:12px;margin-bottom:10px;background:var(--bg)}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ac{display:flex;align-items:center;gap:6px;padding:7px 10px;border:0.5px solid var(--border1);border-radius:var(--radius);cursor:pointer;font-size:12px;background:var(--bg)}
+.ac:hover{background:var(--bg2)}
+.ac.on{border-color:var(--blue);background:var(--info-bg);color:var(--info-txt)}
+.ab{display:flex;align-items:center;gap:6px;padding:6px 12px;border:0.5px dashed var(--border2);border-radius:var(--radius);font-size:12px;color:var(--text2);cursor:pointer;background:none;margin-top:8px}
+.ab:hover{background:var(--bg2)}
+.gn{padding:8px 10px;border-radius:var(--radius);font-size:12px;display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.cb{padding:7px 18px;border-radius:var(--radius);border:0.5px solid var(--info-txt);background:var(--info-bg);color:var(--info-txt);font-size:13px;cursor:pointer}
+input,select,textarea{border:0.5px solid var(--border2);border-radius:var(--radius);padding:5px 8px;background:var(--bg);color:var(--text1);font-family:inherit;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A1 — 破産申立支援AI 画面シェル プロトタイプ（左ナビをクリックでセクション切替）</p>
+<div class="fr">
+<div class="hd">
+  <code style="font-size:11px;color:var(--text2)">BK-2026-0042</code>
+  <span style="font-size:15px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--text2)">第1回面談</span>
+  <span class="bg bdi"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--text2);display:flex;align-items:center;gap:4px"><i class="ti ti-clock"></i> 最終保存 14:32</span>
+  <span style="font-size:11px;color:var(--text2)">田中スタッフ</span>
+  <span style="font-size:11px;display:flex;gap:10px;padding-left:10px;border-left:0.5px solid var(--border1)">
+    <a href="A6_書類回収管理_案件別_プロトタイプ.html" style="color:var(--blue);text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-files"></i> 書類回収</a>
+    <a href="A5_書類ルールマスタ管理_プロトタイプ.html" style="color:var(--text2);text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-settings"></i> ルール管理</a>
+  </span>
+</div>
+<div class="bd">
+  <div class="ln">
+    <div style="padding:5px 12px 3px;font-size:10px;color:var(--text2);font-weight:500">セクション</div>
+    <div class="ni on" data-s="s0"><span class="dot df"></span><span class="nt">§0 受付・同意</span></div>
+    <div class="ni" data-s="s1"><span class="dot dp"></span><span class="nt">§1 本人・世帯</span></div>
+    <div class="ni" data-s="s2"><span class="dot dp"></span><span class="nt">§2 経緯</span></div>
+    <div class="ni" data-s="s3"><span class="dot dn"></span><span class="nt">§3 収入・職業</span></div>
+    <div class="ni" data-s="s4"><span class="dot dn"></span><span class="nt">§4 家計収支</span></div>
+    <div class="ni" data-s="s5"><span class="dot dn"></span><span class="nt">§5 資産</span></div>
+    <div class="ni" data-s="s6"><span class="dot dn"></span><span class="nt">§6 負債・債権者</span></div>
+    <div class="ni" data-s="s7"><span class="dot dn"></span><span class="nt">§7 要注意行為</span></div>
+    <div class="ni" data-s="s8"><span class="dot" style="border:0.5px dashed var(--border2)"></span><span class="nt">§8 必要書類</span></div>
+    <div class="ni" data-s="s9"><span class="dot dn"></span><span class="nt">§9 クロージング</span></div>
+    <div style="padding:8px 12px 4px;border-top:0.5px solid var(--border1);margin-top:4px">
+      <div style="font-size:10px;color:var(--text2)">凡例</div>
+      <div style="display:flex;gap:8px;margin-top:3px">
+        <span style="font-size:10px;display:flex;align-items:center;gap:3px"><span class="dot df" style="width:7px;height:7px"></span>充足</span>
+        <span style="font-size:10px;display:flex;align-items:center;gap:3px"><span class="dot dp" style="width:7px;height:7px"></span>一部</span>
+        <span style="font-size:10px;display:flex;align-items:center;gap:3px"><span class="dot dn" style="width:7px;height:7px"></span>未入力</span>
+      </div>
+    </div>
+  </div>
+  <div class="mc">
+    <div class="sec on" data-s="s0">
+      <p style="font-size:16px;font-weight:500;margin-bottom:4px">§0 受付・同意</p>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:16px">案件の枠づけと同意の記録。PII入力の前に同意を確認します。</p>
+      <div class="fl"><div class="lb">管轄（提出先裁判所）</div>
+        <select><option>横浜地方裁判所</option><option>東京地方裁判所</option><option>福岡地方裁判所</option></select>
+        <span style="font-size:11px;color:var(--text2);margin-left:8px">← 変更すると右パネルが切り替わります</span>
+      </div>
+      <div class="fl"><div class="lb">受任日</div><input type="date" value="2026-06-20"></div>
+      <div class="fl"><div class="lb">同意記録</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:0.5px solid var(--border1);border-radius:var(--radius);background:var(--bg2);font-size:12px">
+          <i class="ti ti-check" style="color:var(--green)"></i>
+          2026-06-20 14:00 — 田中スタッフが取得・記録（紙同意書 #A-042）
+        </div>
+      </div>
+    </div>
+    <div class="sec" data-s="s2">
+      <p style="font-size:16px;font-weight:500;margin-bottom:4px">§2 破産に至った経緯</p>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:16px">語りに合わせて記録します。要注意行為は §7 にタグ付けできます。</p>
+      <div class="fl"><div class="lb">経緯（自由記述）</div>
+        <textarea style="width:100%;min-height:110px;resize:vertical">2019年頃にカードローンで生活費を補うようになる。2021年にパチンコで多額を使用し残高が増加。2023年に失業し返済不能に。</textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;font-size:12px">
+        <span style="color:var(--text2)">§7 タグ付け:</span>
+        <button style="padding:3px 8px;border-radius:3px;font-size:11px;border:0.5px solid var(--border2);cursor:pointer;background:none;color:var(--text2)">浪費</button>
+        <button style="padding:3px 8px;border-radius:3px;font-size:11px;border:0.5px solid var(--border2);cursor:pointer;background:none;color:var(--text2)">賭博</button>
+        <button style="padding:3px 8px;border-radius:3px;font-size:11px;border:0.5px solid var(--border2);cursor:pointer;background:none;color:var(--text2)">偏頗弁済</button>
+        <button style="padding:3px 8px;border-radius:3px;font-size:11px;border:0.5px dashed var(--border2);cursor:pointer;background:none;color:var(--text2)">+ その他</button>
+      </div>
+      <div class="fl"><div class="lb">簡易タイムライン</div>
+        <div style="border:0.5px solid var(--border1);border-radius:var(--radius);padding:8px">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+            <input type="text" placeholder="時期（例: 2019年頃）" style="width:130px">
+            <input type="text" placeholder="出来事（概略）" style="flex:1">
+            <button style="font-size:11px;padding:3px 8px;border-radius:3px;border:0.5px solid var(--border2);cursor:pointer;background:none;color:var(--text2)"><i class="ti ti-plus"></i></button>
+          </div>
+          <div style="font-size:12px;padding:3px 0;display:flex;gap:10px;color:var(--text2)"><span style="width:90px;flex-shrink:0">2019年頃</span><span>カードローン開始（生活費補填）</span></div>
+          <div style="font-size:12px;padding:3px 0;display:flex;gap:10px;align-items:center;color:var(--text2)"><span style="width:90px;flex-shrink:0">2021年</span><span>パチンコで出費増加 <span class="bg bdw" style="font-size:10px">§7 賭博</span></span></div>
+          <div style="font-size:12px;padding:3px 0;display:flex;gap:10px;color:var(--text2)"><span style="width:90px;flex-shrink:0">2023年</span><span>失業・返済不能に</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec" data-s="s5">
+      <p style="font-size:16px;font-weight:500;margin-bottom:4px">§5 資産（財産目録）</p>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">該当科目にチェックすると明細欄が展開します。</p>
+      <div class="ag">
+        <div class="ac"><i class="ti ti-coin"></i> 現金・預貯金</div>
+        <div class="ac on"><i class="ti ti-building"></i> 不動産</div>
+        <div class="ac"><i class="ti ti-car"></i> 自動車・バイク</div>
+        <div class="ac"><i class="ti ti-shield"></i> 保険（解約返戻金）</div>
+        <div class="ac"><i class="ti ti-trending-up"></i> 有価証券</div>
+        <div class="ac"><i class="ti ti-briefcase"></i> 退職金見込</div>
+        <div class="ac"><i class="ti ti-file-invoice"></i> 貸付金・過払金</div>
+        <div class="ac"><i class="ti ti-dots"></i> その他動産</div>
+      </div>
+      <div style="border:0.5px solid var(--blue);border-radius:var(--radius);padding:12px;background:var(--info-bg)">
+        <p style="font-size:12px;font-weight:500;color:var(--info-txt);margin-bottom:10px"><i class="ti ti-building"></i> 不動産 — 明細</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+          <div><div class="lb">種別</div><select style="width:100%;font-size:12px"><option>土地・建物</option><option>土地のみ</option><option>マンション</option></select></div>
+          <div><div class="lb">所在地</div><input type="text" placeholder="横浜市〜" style="width:100%;font-size:12px"></div>
+          <div><div class="lb">評価額（概算可）</div><div style="display:flex;gap:4px"><input type="text" placeholder="約1,500万円" style="flex:1;font-size:12px"><select style="font-size:11px"><option>概算</option><option>確定</option><option>要確認</option></select></div></div>
+        </div>
+        <div style="font-size:12px;display:flex;gap:12px"><label><input type="checkbox" checked> 固定資産評価証明あり</label><label><input type="checkbox"> 登記事項証明あり</label></div>
+      </div>
+      <button class="ab"><i class="ti ti-plus"></i> 不動産の明細を追加</button>
+    </div>
+    <div class="sec" data-s="s6">
+      <p style="font-size:16px;font-weight:500;margin-bottom:4px">§6 負債・債権者</p>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">債権者ごとに明細を追加します（複製も可）。残高は概算可。</p>
+      <div class="cc">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:12px;font-weight:500">債権者 1</span><span class="bg bdi" style="font-size:10px">消費者金融</span><span style="margin-left:auto;display:flex;gap:6px"><button style="font-size:11px;padding:2px 8px;border:0.5px solid var(--border2);border-radius:3px;cursor:pointer;background:none;color:var(--text2)"><i class="ti ti-copy"></i> 複製</button><button style="font-size:11px;padding:2px 8px;border:0.5px solid #a32d2d;border-radius:3px;cursor:pointer;background:none;color:#a32d2d"><i class="ti ti-trash"></i></button></span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><div><div class="lb">債権者名</div><input type="text" value="アコム株式会社" style="width:100%;font-size:12px"></div><div><div class="lb">種別</div><select style="width:100%;font-size:12px"><option>消費者金融</option><option>銀行</option><option>クレジット</option></select></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><div class="lb">残高 元金</div><input type="text" value="約80万円" style="width:100%;font-size:12px"></div><div><div class="lb">最終返済時期</div><input type="text" placeholder="2023年10月頃" style="width:100%;font-size:12px"></div><div><div class="lb">確度</div><select style="width:100%;font-size:12px"><option>概算</option><option>確定</option><option>要確認</option></select></div></div>
+      </div>
+      <button class="ab"><i class="ti ti-plus"></i> 債権者を追加</button>
+    </div>
+    <div class="sec" data-s="s9">
+      <p style="font-size:16px;font-weight:500;margin-bottom:4px">§9 クロージング</p>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">スタッフは「入力完了」マークまで。書類の最終確定は資格者（弁護士・司法書士）が行います。</p>
+      <div class="gn bdd"><i class="ti ti-lock"></i> 本画面に確定ボタンはありません — 弁護士法72条／司法書士法73条 Gate1</div>
+      <div class="fl"><div class="lb">次回面談予約</div><input type="date"></div>
+      <div class="fl"><div class="lb">申し送りメモ</div><textarea style="width:100%;min-height:54px"></textarea></div>
+      <button class="cb"><i class="ti ti-check"></i> 入力完了（資格者確認待ちへ）</button>
+    </div>
+    <div class="sec" data-s="s1"><p style="font-size:16px;font-weight:500;margin-bottom:6px">§1 本人・世帯</p><p style="font-size:12px;color:var(--text2)">本人情報・世帯構成・住居形態（§5・§8 の分岐を駆動）</p></div>
+    <div class="sec" data-s="s3"><p style="font-size:16px;font-weight:500;margin-bottom:6px">§3 収入・職業</p><p style="font-size:12px;color:var(--text2)">A2プロトタイプで詳細展開</p></div>
+    <div class="sec" data-s="s4"><p style="font-size:16px;font-weight:500;margin-bottom:6px">§4 家計収支</p><p style="font-size:12px;color:var(--text2)">月次収入・支出（直近2ヶ月分）</p></div>
+    <div class="sec" data-s="s7"><p style="font-size:16px;font-weight:500;margin-bottom:6px">§7 要注意行為・免責不許可事由</p><p style="font-size:12px;color:var(--text2)">定型チェック＋§2からのタグ付け集約</p><div style="margin-top:12px;display:flex;align-items:center;gap:8px;padding:8px;border-radius:var(--radius);background:var(--warn-bg);font-size:12px"><span class="bg bdw" style="font-size:10px">§2 から</span><span>パチンコで多額の出費（2021年）— 賭博</span></div></div>
+    <div class="sec" data-s="s8"><p style="font-size:16px;font-weight:500;margin-bottom:6px">§8 必要書類 案内・回収チェックリスト</p><p style="font-size:12px;color:var(--text2)">右パネルと連動。§1〜§7の入力から自動生成（外部ルールレイヤー参照）</p></div>
+  </div>
+  <div class="rp">
+    <div style="font-size:11px;font-weight:500;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="ti ti-files"></i> 必要書類 <span class="bg bdi" style="font-size:10px">横浜</span></div>
+    <div class="dr"><span style="flex:1;font-size:11px">住民票（世帯全員）</span><span class="ds bdw">未</span></div>
+    <div class="dr"><span style="flex:1;font-size:11px">給与明細（直近3ヶ月）</span><span class="ds bds">受領</span></div>
+    <div class="dr"><span style="flex:1;font-size:11px">源泉徴収票（直近2年）</span><span class="ds bdw">未</span></div>
+    <div class="dr" style="background:var(--info-bg);border-radius:3px;padding:5px 3px"><span style="flex:1;font-size:11px;color:var(--info-txt)">預金通帳（<b>2年分</b>）<br><span style="font-size:10px">※横浜固有ルール</span></span><span class="ds bdw">未</span></div>
+    <div class="dr"><span style="flex:1;font-size:11px">登記事項証明書<br><span style="font-size:10px">※持家のため</span></span><span class="ds bdw">未</span></div>
+    <div class="dr"><span style="flex:1;font-size:11px">固定資産評価証明書</span><span class="ds bdw">未</span></div>
+    <div class="dr"><span style="flex:1;font-size:11px">借入契約書・残高証明</span><span class="ds bdw">未</span></div>
+    <div class="dr"><span style="flex:1;font-size:11px">印鑑証明書</span><span class="ds bdw">未</span></div>
+    <div style="margin-top:8px;font-size:10px;color:var(--text2);padding:5px;border:0.5px dashed var(--border1);border-radius:3px"><i class="ti ti-info-circle"></i> 東京・福岡は様式確認中（TBD）</div>
+    <div style="margin-top:8px;font-size:11px;color:var(--text2)">受領: <span style="color:var(--green);font-weight:500">1</span> / 未: <span style="font-weight:500">7</span></div>
+  </div>
+</div>
+<div class="ft">
+  <span style="display:flex;align-items:center;gap:4px"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+  <span>下書き v3</span>
+  <span style="flex:1"></span>
+  <span>担当資格者: 佐藤（弁護士）</span>
+  <button onclick="showSec('s9')" style="font-size:11px;padding:4px 10px;border:0.5px solid var(--info-txt);border-radius:3px;cursor:pointer;background:none;color:var(--info-txt)">§9 クロージングへ <i class="ti ti-arrow-right"></i></button>
+</div>
+</div>
+<script>
+function showSec(id){
+  document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('on')});
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('on')});
+  var ni=document.querySelector('.ni[data-s="'+id+'"]');
+  var sec=document.querySelector('.sec[data-s="'+id+'"]');
+  if(ni)ni.classList.add('on');
+  if(sec)sec.classList.add('on');
+}
+var navLinks={
+  s1:'A7_本人世帯_詳細フォーム_プロトタイプ.html',
+  s2:'A8_経緯_詳細フォーム_プロトタイプ.html',
+  s3:'A2_収入資産_詳細フォーム_プロトタイプ.html',
+  s4:'A9_家計収支_詳細フォーム_プロトタイプ.html',
+  s5:'A2_収入資産_詳細フォーム_プロトタイプ.html#s5',
+  s6:'A3_負債債権者_詳細フォーム_プロトタイプ.html',
+  s7:'A10_要注意行為_詳細フォーム_プロトタイプ.html',
+  s8:'A6_書類回収管理_案件別_プロトタイプ.html'
+};
+document.querySelectorAll('.ni').forEach(function(ni){
+  ni.addEventListener('click',function(){
+    var s=ni.dataset.s;
+    if(navLinks[s]){location.href=navLinks[s];}
+    else{showSec(s);}
+  });
+});
+document.querySelectorAll('.ac').forEach(function(ac){
+  ac.addEventListener('click',function(){ac.classList.toggle('on')});
+});
+</script>
+</body>
+</html>

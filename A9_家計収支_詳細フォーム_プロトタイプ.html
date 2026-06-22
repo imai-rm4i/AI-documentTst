@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A9 — §4 家計収支 詳細フォーム プロトタイプ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.31.0/webfont/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a18;background:#f0efed;padding:16px}
+:root{
+  --bg:#fff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --b1:rgba(0,0,0,0.12);--b2:rgba(0,0,0,0.22);
+  --t1:#1a1a18;--t2:#5c5c58;
+  --ibg:#e6f1fb;--itx:#185fa5;
+  --wbg:#faeeda;--wtx:#854f0b;
+  --sbg:#eaf3de;--stx:#3b6d11;
+  --dbg:#fcebeb;--dtx:#a32d2d;
+  --blue:#378ADD;--green:#639922;
+  --r:8px;--rl:12px
+}
+input,select{border:0.5px solid var(--b2);border-radius:var(--r);padding:5px 8px;background:var(--bg);color:var(--t1);font-family:inherit;font-size:12px;outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+.w{max-width:980px;margin:0 auto}
+.mh{display:flex;align-items:center;gap:10px;padding:8px 16px;border:0.5px solid var(--b2);border-radius:var(--rl) var(--rl) 0 0;background:var(--bg)}
+.badge{font-size:9px;font-weight:500;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.ptb{display:flex;align-items:center;gap:8px;padding:8px 16px;border:0.5px solid var(--b1);border-top:none;background:var(--bg2);font-size:12px;color:var(--t2)}
+.ptb-title{font-size:13px;font-weight:500;color:var(--t1)}
+.bd{border:0.5px solid var(--b1);border-top:none;border-radius:0 0 var(--rl) var(--rl);background:var(--bg);padding:16px}
+.stitle{font-size:15px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.sdesc{font-size:11px;color:var(--t2);margin-bottom:16px}
+/* 2カラム収支 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.cols{grid-template-columns:1fr}}
+.col{border:0.5px solid var(--b1);border-radius:var(--rl);overflow:hidden}
+.colhd{padding:9px 14px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px}
+.colhd.inc{background:var(--sbg);color:var(--stx)}
+.colhd.exp{background:var(--dbg);color:var(--dtx)}
+.row{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:0.5px solid var(--b1)}
+.row:last-child{border-bottom:none}
+.row-lb{flex:1;font-size:12px;display:flex;align-items:center;gap:6px}
+.row-amt{width:120px;text-align:right;position:relative}
+.row-amt input{width:100%;text-align:right;padding-right:30px;font-size:12px}
+.yen{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--t2);pointer-events:none}
+.del-x{font-size:13px;color:var(--t2);cursor:pointer;width:16px;text-align:center;flex-shrink:0}
+.del-x:hover{color:var(--dtx)}
+.addrow{padding:7px 14px}
+.addrow button{font-size:11px;padding:4px 11px;border:0.5px dashed var(--b2);border-radius:var(--r);background:none;color:var(--itx);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.addrow button:hover{background:var(--bg2)}
+.totrow{display:flex;align-items:center;padding:9px 14px;background:var(--bg2);font-weight:500;font-size:13px}
+.totrow .row-amt{width:120px}
+/* 差引サマリ */
+.summary{margin-top:16px;border:0.5px solid var(--b1);border-radius:var(--rl);padding:14px 16px;background:var(--bg)}
+.sumline{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:6px}
+.sumline:last-child{margin-bottom:0}
+.sumlb{color:var(--t2);font-size:12px;width:130px}
+.sumval{font-weight:500;font-size:16px}
+.pos{color:var(--stx)}
+.neg{color:var(--dtx)}
+/* 最低生活費対比 */
+.minlife{margin-top:14px;border:0.5px solid rgba(55,138,221,0.3);border-radius:var(--rl);padding:13px 16px;background:var(--ibg)}
+.minlife-hd{font-size:12px;font-weight:500;color:var(--itx);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.barrow{display:flex;align-items:center;gap:10px;font-size:11px}
+.barlb{width:120px;color:var(--t2)}
+.bartrack{flex:1;height:16px;background:#fff;border-radius:8px;overflow:hidden;border:0.5px solid var(--b1)}
+.barfill{height:100%;border-radius:8px}
+.barval{width:90px;text-align:right;font-weight:500}
+.note{font-size:10px;color:var(--itx);margin-top:8px;line-height:1.5}
+.approxbtn{font-size:9px;padding:1px 6px;border-radius:3px;border:0.5px solid var(--b2);background:none;color:var(--t2);cursor:pointer}
+.approxbtn.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+</style>
+</head>
+<body>
+<p style="font-size:11px;color:#888;margin-bottom:12px">A9 — §4 家計収支 詳細フォームプロトタイプ（月次収支表・自動集計・世帯人数連動の最低生活費対比）</p>
+<div class="w">
+
+<!-- ナビゲーションバー -->
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#5c5c58;flex-wrap:wrap">
+  <a href="A1_画面シェル_プロトタイプ.html" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-weight:500"><i class="ti ti-arrow-left" style="font-size:13px"></i> 案件トップ</a>
+  <span style="color:rgba(0,0,0,0.2)">/</span>
+  <code style="font-size:10px">BK-2026-0042</code>
+  <span>山田 太郎</span>
+  <span style="margin-left:auto;display:flex;gap:14px">
+    <a href="A2_収入資産_詳細フォーム_プロトタイプ.html" style="color:#5c5c58;text-decoration:none;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-chevron-left" style="font-size:12px"></i> §3 収入・職業</a>
+    <a href="A2_収入資産_詳細フォーム_プロトタイプ.html#s5" style="color:#378ADD;text-decoration:none;display:inline-flex;align-items:center;gap:3px">§5 資産 <i class="ti ti-chevron-right" style="font-size:12px"></i></a>
+  </span>
+</div>
+
+<div class="mh">
+  <code style="font-size:11px;color:var(--t2)">BK-2026-0042</code>
+  <span style="font-size:14px;font-weight:500">山田 太郎</span>
+  <span style="font-size:12px;color:var(--t2)">第1回面談</span>
+  <span class="badge" style="background:var(--ibg);color:var(--itx);font-size:11px"><i class="ti ti-edit" style="font-size:11px"></i> 入力中</span>
+  <span style="margin-left:auto;font-size:11px;color:var(--t2)"><i class="ti ti-device-floppy" style="color:var(--green)"></i> 自動保存済み</span>
+</div>
+<div class="ptb">
+  <i class="ti ti-home" style="font-size:13px"></i><span>BK-2026-0042</span>
+  <i class="ti ti-chevron-right" style="font-size:11px"></i>
+  <span class="ptb-title"><i class="ti ti-receipt" style="font-size:13px"></i> §4 家計収支</span>
+  <span style="margin-left:auto;font-size:10px;color:var(--t2)">世帯人数は §1本人・世帯（現在 3人）から連動</span>
+</div>
+
+<div class="bd">
+  <p class="stitle"><i class="ti ti-receipt" style="color:var(--blue)"></i> §4 家計収支（月額）</p>
+  <p class="sdesc">直近1ヶ月の世帯全体の家計収支。裁判所提出の家計全体表に対応します。金額は概算可。収入は §3、世帯人数は §1 と連動します。</p>
+
+  <div class="cols">
+    <!-- 収入の部 -->
+    <div class="col">
+      <div class="colhd inc"><i class="ti ti-arrow-down-circle"></i> 収入の部</div>
+      <div id="incRows"></div>
+      <div class="addrow"><button onclick="addRow('inc')"><i class="ti ti-plus" style="font-size:11px"></i> 収入項目を追加</button></div>
+      <div class="totrow"><div style="flex:1">収入合計</div><div class="row-amt" style="position:relative"><span id="incTot" style="font-size:15px;color:var(--stx)">—</span></div></div>
+    </div>
+    <!-- 支出の部 -->
+    <div class="col">
+      <div class="colhd exp"><i class="ti ti-arrow-up-circle"></i> 支出の部</div>
+      <div id="expRows"></div>
+      <div class="addrow"><button onclick="addRow('exp')"><i class="ti ti-plus" style="font-size:11px"></i> 支出項目を追加</button></div>
+      <div class="totrow"><div style="flex:1">支出合計</div><div class="row-amt" style="position:relative"><span id="expTot" style="font-size:15px;color:var(--dtx)">—</span></div></div>
+    </div>
+  </div>
+
+  <!-- 差引サマリ -->
+  <div class="summary">
+    <div class="sumline"><span class="sumlb">収入合計</span><span class="sumval pos" id="s-inc">—</span></div>
+    <div class="sumline"><span class="sumlb">支出合計</span><span class="sumval neg" id="s-exp">—</span></div>
+    <div class="sumline" style="border-top:0.5px solid var(--b1);padding-top:8px"><span class="sumlb" style="font-weight:500">月間収支（差引）</span><span class="sumval" id="s-bal" style="font-size:20px">—</span><span id="s-balnote" style="font-size:11px;color:var(--t2)"></span></div>
+  </div>
+
+  <!-- 最低生活費対比 -->
+  <div class="minlife">
+    <div class="minlife-hd"><i class="ti ti-scale"></i> 最低生活費との対比（世帯 <span id="hh">3</span>人・横浜市基準・参考値）</div>
+    <div class="bars">
+      <div class="barrow">
+        <span class="barlb">最低生活費（目安）</span>
+        <div class="bartrack"><div class="barfill" style="width:60%;background:var(--blue)"></div></div>
+        <span class="barval" id="minlife-amt">約 19.0万円</span>
+      </div>
+      <div class="barrow">
+        <span class="barlb">当世帯の支出</span>
+        <div class="bartrack"><div class="barfill" id="exp-bar" style="width:0%;background:var(--dtx)"></div></div>
+        <span class="barval" id="exp-bar-amt">—</span>
+      </div>
+    </div>
+    <div class="note"><i class="ti ti-info-circle" style="font-size:10px"></i> 生活保護基準（生活扶助＋住宅扶助の目安）との参考対比。実際の最低生活費は地域・年齢構成で変動するため、この値は外部ルールレイヤーから供給される想定（ハードコードしない）。支出が著しく高い場合は浪費（§7）の確認対象になり得ます。</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+let INC = [
+  {lb:'申立人の給与（手取り）', amt:22, approx:true,  fixed:true},
+  {lb:'配偶者のパート収入',    amt:8,  approx:true,  fixed:false},
+  {lb:'児童手当',             amt:1,  approx:false, fixed:false},
+];
+let EXP = [
+  {lb:'家賃',         amt:7.5, approx:true,  fixed:true},
+  {lb:'食費',         amt:6,   approx:true,  fixed:false},
+  {lb:'水道光熱費',   amt:2,   approx:true,  fixed:false},
+  {lb:'通信費',       amt:1.5, approx:false, fixed:false},
+  {lb:'教育費',       amt:2,   approx:false, fixed:false},
+  {lb:'医療費',       amt:0.5, approx:true,  fixed:false},
+  {lb:'交通費',       amt:1,   approx:false, fixed:false},
+  {lb:'保険料',       amt:1.2, approx:false, fixed:false},
+  {lb:'日用品・雑費', amt:1.5, approx:true,  fixed:false},
+];
+const MINLIFE = 19.0; // 参考値（外部ルール想定）
+
+function fmt(n){ return n.toLocaleString(undefined,{maximumFractionDigits:1}); }
+
+function rowHtml(arr, kind, i){
+  const r = arr[i];
+  return `<div class="row">
+    <div class="row-lb">
+      <span class="del-x" onclick="delRow('${kind}',${i})" title="削除">${r.fixed?'':'×'}</span>
+      <input type="text" value="${r.lb}" style="border:none;background:none;padding:2px 0;font-size:12px;flex:1" onchange="${kind==='inc'?'INC':'EXP'}[${i}].lb=this.value">
+    </div>
+    <button class="approxbtn ${r.approx?'on':''}" onclick="${kind==='inc'?'INC':'EXP'}[${i}].approx=!${kind==='inc'?'INC':'EXP'}[${i}].approx;render()">約</button>
+    <div class="row-amt">
+      <input type="number" value="${r.amt}" step="0.1" min="0" onchange="${kind==='inc'?'INC':'EXP'}[${i}].amt=parseFloat(this.value)||0;render()">
+      <span class="yen">万円</span>
+    </div>
+  </div>`;
+}
+
+function render(){
+  document.getElementById('incRows').innerHTML = INC.map((_,i)=>rowHtml(INC,'inc',i)).join('');
+  document.getElementById('expRows').innerHTML = EXP.map((_,i)=>rowHtml(EXP,'exp',i)).join('');
+  const incTot = INC.reduce((s,r)=>s+(r.amt||0),0);
+  const expTot = EXP.reduce((s,r)=>s+(r.amt||0),0);
+  const bal = incTot-expTot;
+  document.getElementById('incTot').textContent = fmt(incTot)+'万円';
+  document.getElementById('expTot').textContent = fmt(expTot)+'万円';
+  document.getElementById('s-inc').textContent = fmt(incTot)+' 万円';
+  document.getElementById('s-exp').textContent = fmt(expTot)+' 万円';
+  const balEl = document.getElementById('s-bal');
+  balEl.textContent = (bal>=0?'+':'−')+fmt(Math.abs(bal))+' 万円';
+  balEl.className = 'sumval '+(bal>=0?'pos':'neg');
+  document.getElementById('s-balnote').textContent = bal<0 ? '（赤字 — 返済継続困難の裏付け）' : '（黒字）';
+  // 最低生活費バー
+  const pct = Math.min(100, Math.round(expTot/MINLIFE*100*0.6)); // 60%基準をminlifeに合わせてスケール
+  const expBarPct = Math.min(100, Math.round(expTot/MINLIFE*60));
+  document.getElementById('exp-bar').style.width = expBarPct+'%';
+  document.getElementById('exp-bar-amt').textContent = '約 '+fmt(expTot)+'万円';
+  document.getElementById('minlife-amt').textContent = '約 '+fmt(MINLIFE)+'万円';
+}
+function addRow(kind){ (kind==='inc'?INC:EXP).push({lb:'',amt:0,approx:false,fixed:false}); render(); }
+function delRow(kind,i){ const a=(kind==='inc'?INC:EXP); if(a[i].fixed)return; a.splice(i,1); render(); }
+render();
+</script>
+</body>
+</html>
